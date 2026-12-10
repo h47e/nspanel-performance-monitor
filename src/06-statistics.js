@@ -1,0 +1,273 @@
+class H47ENSPPerformanceV15Panel extends H47ENSPPerformanceV14Panel {
+
+  connectedCallback() {
+    super.connectedCallback();
+    h47eStartLocale(this);
+  }
+
+  disconnectedCallback() {
+    h47eStopLocale(this);
+    super.disconnectedCallback();
+  }
+
+
+  build() {
+    super.build();
+
+    this.sourceKey =
+      "h47e-performance-source-" + this.config.item_id;
+
+    let source = "archive";
+
+    try {
+      source = localStorage.getItem(this.sourceKey) ||
+        "archive";
+    } catch {}
+
+    this.statsSource = ["live", "archive", "rtt"]
+      .includes(source) ? source : "archive";
+
+    const section = document.createElement("div");
+
+    section.innerHTML = `
+      <div class="row" style="align-items:center">
+        <span>Источник статистики</span>
+
+        <select id="source_select"
+                style="padding:10px;
+                       border-radius:8px;
+                       background:var(--secondary-background-color);
+                       color:var(--primary-text-color)">
+          <option value="live">Текущие трассировки</option>
+          <option value="archive">Архив версии</option>
+          <option value="rtt">Последний RTT-тест</option>
+        </select>
+      </div>
+
+      <div class="muted" id="source_info"
+           style="padding-top:8px"></div>
+    `;
+
+    const card = this.shadowRoot.querySelector("ha-card");
+    card.insertBefore(section, card.querySelector(".grid"));
+
+    this.$("source_select").value = this.statsSource;
+
+    this.$("source_select").onchange = e => {
+      this.statsSource = e.target.value;
+
+      try {
+        localStorage.setItem(
+          this.sourceKey, this.statsSource
+        );
+      } catch {}
+
+      this.renderSelectedStats();
+    };
+
+    this.$("export").textContent =
+      "Экспорт текущих трассировок";
+
+    this.put(
+      "subtitle",
+      this.config.name +
+      " • Monitor 1.5 RC4 • Blueprint " +
+      this.config.release
+    );
+
+    this.renderSelectedStats();
+    h47eStartLocale(this);
+  }
+
+  latestRTT() {
+    return (this.rttSessions || []).filter(s =>
+      s.status === "finished" &&
+      s.version === this.config.release &&
+      Number.isFinite(Date.parse(s.started)) &&
+      Number.isFinite(Date.parse(s.finished))
+    ).sort((a, b) =>
+      Date.parse(a.finished) - Date.parse(b.finished)
+    ).at(-1);
+  }
+
+  statsRows(mode) {
+    const live = this.report || [];
+
+    const archive = (this.archiveRows || []).filter(
+      r => r.version === this.config.release
+    );
+
+    if (mode === "live") return live;
+
+    if (mode === "archive") return archive;
+
+    if (mode === "rtt") {
+      const session = this.latestRTT();
+
+      if (!session) return [];
+
+      const start = Date.parse(session.started);
+      const end = Date.parse(session.finished);
+
+      const map = new Map();
+
+      for (const row of [...archive, ...live]) {
+        const time = Date.parse(row.start);
+
+        if (
+          row.event === "page_changed" &&
+          time >= start &&
+          time <= end
+        ) {
+          map.set(row.run_id, row);
+        }
+      }
+
+      return [...map.values()].sort((a, b) =>
+        Date.parse(a.start) - Date.parse(b.start)
+      );
+    }
+
+    return live;
+  }
+
+  renderSelectedStats() {
+    if (!this.$("source_select")) return;
+
+    const rows = this.statsRows(this.statsSource);
+    const original = this.report;
+
+    // Change the display source without changing
+    // the live trace cache or importing data again.
+    try {
+      this.report = rows;
+
+      H47ENSPPerformance.prototype.renderStats.call(this);
+
+      H47ENSPPerformanceV11.prototype
+        .renderComparison.call(this);
+
+    } finally {
+      this.report = original;
+    }
+
+    const names = {
+      live: "Текущие трассировки",
+      archive: "Архив Blueprint " + this.config.release,
+      rtt: "Трассировки за время последнего RTT-теста"
+    };
+
+    let message =
+      names[this.statsSource] +
+      " • Записей: " + rows.length;
+
+    if (this.statsSource === "archive") {
+      message += " • Только значимые события";
+    }
+
+    if (this.statsSource === "rtt") {
+      const session = this.latestRTT();
+
+      message += session
+        ? " • " + new Date(session.started).toLocaleString()
+        : " • Нет завершённого теста";
+    }
+
+    this.put("source_info", message);
+  }
+
+  renderStats() {
+    super.renderStats();
+    this.renderSelectedStats();
+  }
+
+  async importArchive(file) {
+    await super.importArchive(file);
+    this.renderSelectedStats();
+  }
+
+  renderRTT(session) {
+    super.renderRTT(session);
+    this.renderSelectedStats();
+  }
+}
+
+
+class H47ENSPPerformanceV15 extends H47ENSPPerformanceV14 {
+
+  connectedCallback() {
+    h47eStartLocale(this);
+  }
+
+  disconnectedCallback() {
+    h47eStopLocale(this);
+  }
+
+
+  build() {
+    super.build();
+
+    const title = this.shadowRoot.querySelector("h2");
+
+    if (title) {
+      title.textContent = "H47E NSPanel Monitor 1.5 RC4";
+    }
+
+    h47eStartLocale(this);
+  }
+
+  selectPanel(id) {
+    const p = this.profiles.find(
+      row => row.panel_device_id === id
+    );
+
+    if (!p) return;
+
+    if (this.child?.testRunning ||
+        this.child?.rttBusy ||
+        this.child?.scriptsActive()) {
+
+      this.$("panel_select").value = this.selectedId;
+
+      this.put("scan_status", "Сначала заверши тест");
+      return;
+    }
+
+    this.selectedId = id;
+
+    const child = document.createElement(
+      "h47e-nspanel-performance-v15-panel"
+    );
+
+    child.setConfig({
+      ...p,
+      language: p.language || this.config.language || "ru",
+      rtt_cycles: Number(this.$("cycles").value)
+    });
+
+    child.onRTTUpdate = () => this.renderComparison();
+
+    this.child = child;
+
+    this.$("panel_container").replaceChildren(child);
+
+    if (this._hass) child.hass = this._hass;
+
+    this.renderComparison();
+  }
+}
+
+
+if (!customElements.get("h47e-nspanel-performance-v15-panel")) {
+  customElements.define(
+    "h47e-nspanel-performance-v15-panel",
+    H47ENSPPerformanceV15Panel
+  );
+}
+
+if (!customElements.get("h47e-nspanel-performance-v15")) {
+  customElements.define(
+    "h47e-nspanel-performance-v15",
+    H47ENSPPerformanceV15
+  );
+}

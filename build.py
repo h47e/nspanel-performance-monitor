@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+
+from pathlib import Path
+import hashlib
+import subprocess
+
+root = Path(__file__).resolve().parent
+
+modules = [
+    "00-i18n.js",
+    "01-core.js",
+    "02-history-tests.js",
+    "03-archive.js",
+    "04-rtt.js",
+    "05-panels.js",
+    "06-statistics.js",
+]
+
+parts = []
+
+for name in modules:
+    path = root / "src" / name
+    content = path.read_text(encoding="utf-8")
+
+    parts.append(
+        f"// Module: {name}\n\n{content.strip()}"
+    )
+
+bundle = (
+    "// H47E Performance Monitor 1.5 RC4\n"
+    "// Generated file. Edit src/ instead.\n\n"
+    + "\n\n".join(parts)
+    + "\n"
+)
+
+target = root / "dist/h47e-nspanel-performance.js"
+
+target.parent.mkdir(exist_ok=True)
+
+temporary = target.with_name(
+    target.stem + ".tmp.js"
+)
+
+temporary.write_text(bundle, encoding="utf-8")
+
+subprocess.run(
+    ["node", "--check", str(temporary)],
+    check=True
+)
+
+temporary.replace(target)
+
+sha = hashlib.sha256(
+    target.read_bytes()
+).hexdigest()
+
+print("Build successful")
+print("File:", target.name)
+print("Modules:", len(modules))
+print("Lines:", len(bundle.splitlines()))
+print("Bytes:", len(target.read_bytes()))
+print("SHA256:", sha)

@@ -1,0 +1,43 @@
+title: NSPanel Performance
+views:
+  - title: NSPanel
+    path: nspanel
+    icon: mdi:speedometer
+    type: panel
+    cards:
+      - type: custom:h47e-nspanel-performance-v15
+
+        language: auto
+        release: "1.0.0"
+
+        blueprint_path: example/nspanel_easy_blueprint.yaml
+
+        panels:
+          - name: Example NSPanel
+            automation: automation.example_nspanel
+            item_id: "YOUR_AUTOMATION_ID"
+
+            release: "1.0.0"
+            since: "2026-01-01T00:00:00Z"
+
+            panel_device_id: "YOUR_DEVICE_ID"
+            panel_service_prefix: example_nspanel
+
+            refresh_seconds: 30
+            trace_limit: 50
+
+            allow_rtt: false
+
+            # Optional test scripts:
+            # page_test: script.example_page_test
+            # button_test: script.example_button_test
+
+            diagnostics:
+              heap: sensor.example_free_heap
+              block: sensor.example_largest_free_block
+              wifi: sensor.example_wifi_rssi
+              loop: sensor.example_loop_time
+              uptime: sensor.example_uptime
+              firmware: sensor.example_version_firmware
+              tft: sensor.example_version_tft
+              page: sensor.example_current_page

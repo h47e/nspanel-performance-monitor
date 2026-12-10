@@ -1,0 +1,3640 @@
+// H47E Performance Monitor 1.5 RC4
+// Generated file. Edit src/ instead.
+
+// Module: 00-i18n.js
+
+const H47E_I18N = Object.fromEntries(`
+Инициализация|Initialization
+Главная|Home
+Датчики|Sensors
+Погода|Weather
+Устройства 4|Devices 4
+Вызовы ESPHome|ESPHome calls
+Отсечено дублей|Duplicates filtered
+Ошибки|Errors
+Трассировки|Traces
+Производительность страниц|Page performance
+Диагностика ESP32|ESP32 diagnostics
+Свободная память|Free memory
+Свободный блок памяти|Largest free block
+Сигнал Wi-Fi|Wi-Fi signal
+Основной цикл|Loop time
+Время работы|Uptime
+Прошивка ESPHome|ESPHome firmware
+Версия TFT|TFT version
+Текущая страница|Current page
+Управление тестами|Test controls
+Тест страниц|Page test
+Тест индикаторов|Indicator test
+Обновить данные|Refresh data
+Экспорт JSON|Export JSON
+Подключение|Connecting
+Получение трассировок|Loading traces
+Обновлено|Updated
+Записей|Records
+Пропущено|Skipped
+Ошибка API|API error
+Ошибка|Error
+Замеров|Samples
+Вызовов|Calls
+Скрипт не найден|Script not found
+Тест уже выполняется|Test is already running
+Запущен|Started
+Нет данных для экспорта|No data to export
+Сравнение версий|Version comparison
+Эталон не выбран|No baseline selected
+Сохранить эталон|Save baseline
+Импорт JSON|Import JSON
+История ESP32 за 24 часа|ESP32 history - 24 hours
+Загрузка истории|Loading history
+Полный тест производительности|Full performance test
+Запустить полный тест|Run full test
+Тест не запущен|Test not started
+Нет данных для эталона|No baseline data
+Эталон сохранён только в памяти|Baseline saved in memory only
+Эталон сохранён|Baseline saved
+Неверный формат отчёта|Invalid report format
+Ошибка импорта|Import error
+Импортируй эталонный отчёт|Import a baseline report
+Эталон|Baseline
+Импорт|Import
+Страница|Page
+Разница|Difference
+История Home Assistant|Home Assistant history
+Последние 24 часа|Last 24 hours
+История недоступна|History unavailable
+Нет записей Recorder|No Recorder data
+Мин|Min
+Макс|Max
+Этап|Stage
+из|of
+Переключение страниц|Switching pages
+Проверка индикаторов|Testing indicators
+Другой тест уже запущен|Another test is running
+Все этапы завершены|All stages completed
+Диагностические датчики не настроены|Diagnostic sensors not configured
+Архив производительности|Performance archive
+Записей в архиве|Archived records
+Версий Blueprint|Blueprint versions
+Версия Blueprint|Blueprint version
+Импорт истории|Import history
+Экспорт архива|Export archive
+Ошибка чтения архива|Archive read error
+Неверный формат хранилища|Invalid storage format
+Не удалось прочитать хранилище|Unable to read storage
+Сохранено в браузере|Saved in browser
+Новых записей|New records
+Архив только в памяти|Archive in memory only
+Выполни экспорт|Export the archive
+Для архива необходимо указать release и since|Archive requires release and since
+Некорректный JSON|Invalid JSON
+Версия Blueprint импортируемого отчёта|Blueprint version of imported report
+Версия не указана|Version not specified
+Нет подходящих записей|No matching records
+Загрузка|Boot
+Дубли|Duplicates
+Среднее|Average
+Медиана|Median
+Максимум|Maximum
+Локальный архив|Local archive
+Лимит|Limit
+записей|records
+Архив пуст|Archive is empty
+Скорость смены страниц|Page transition speed
+Среднее RTT|Average RTT
+Успешные замеры|Successful samples
+Тест скорости переходов|Transition speed test
+Экспорт RTT|Export RTT
+Последние тесты RTT|Recent RTT tests
+Не указан panel_device_id|Missing panel_device_id
+Нет подтверждения страницы|Page confirmation missing
+Подключение к событиям|Subscribing to events
+Пробуждение панели|Waking up panel
+Текущая страница NSPanel недоступна|Current NSPanel page unavailable
+Подготовка главной страницы|Preparing home page
+Карточка закрыта или вкладка скрыта|Card closed or tab hidden
+Цикл|Cycle
+Страница уже открыта|Page already open
+Тест остановлен|Test stopped
+Тест завершён|Test completed
+Нет сохранённых тестов RTT|No saved RTT tests
+Для этой панели не настроен тест|Test not configured for this panel
+Неполная конфигурация панели|Incomplete panel configuration
+Повторная конфигурация NSPanel|Duplicate NSPanel configuration
+Сначала настрой панель в YAML|Configure panel in YAML first
+Сервисы ESPHome недоступны|ESPHome services unavailable
+Укажи хотя бы одну панель|Configure at least one panel
+Панель|Panel
+Циклы RTT|RTT cycles
+Найти панели|Discover panels
+Обновить сравнение|Refresh comparison
+Подготовка|Preparing
+Сначала заверши тест|Finish current test first
+Сначала заверши текущий тест|Finish current test first
+Поиск доступен после теста|Discovery available after test
+Чтение реестров Home Assistant|Reading Home Assistant registries
+Новых устройств|New devices
+Проверка автоматизаций|Checking automations
+требуется ручная настройка|manual configuration required
+повторный ID автоматизации|duplicate automation ID
+Панелей|Panels
+Добавлено|Added
+Ошибок чтения конфигураций|Configuration read errors
+Поиск недоступен|Discovery unavailable
+RTT сред.|Average RTT
+RTT макс.|Max RTT
+Последний завершённый RTT-тест каждой панели|Latest completed RTT test per panel
+Источник статистики|Statistics source
+Текущие трассировки|Live traces
+Архив версии|Version archive
+Последний RTT-тест|Latest RTT test
+Экспорт текущих трассировок|Export live traces
+Архив Blueprint|Blueprint archive
+Трассировки за время последнего RTT-теста|Traces during latest RTT test
+Только значимые события|Significant events only
+Нет завершённого теста|No completed test
+Тест будет переключать свет прихожей. Запустить?|The test will toggle lighting. Continue?
+Полный тест переключает страницы панели и освещение прихожей. Продолжить?|The full test switches panel pages and lighting. Continue?
+Панель будет переключать страницы. Во время теста не пользуйся экраном.|The panel will switch pages. Do not use the screen during the test.
+мс|ms
+КиБ|KiB
+мин.|min
+ч.|h
+д.|d
+`.trim().split("\n").map(line => line.split("|")));
+
+
+function h47eLanguage(host) {
+  const configured = host.config?.language || "ru";
+
+  if (configured === "auto") {
+    const browserLanguage =
+      typeof navigator !== "undefined"
+        ? navigator.language : "en";
+
+    return /^ru\b/i.test(browserLanguage)
+      ? "ru" : "en";
+  }
+
+  return configured === "en" ? "en" : "ru";
+}
+
+
+const H47E_I18N_PATTERN = new RegExp(
+  "(?<![\\p{L}\\p{N}_])(?:" +
+  Object.keys(H47E_I18N)
+    .sort((a, b) => b.length - a.length)
+    .map(s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+    .join("|") +
+  ")(?![\\p{L}\\p{N}_])",
+  "gu"
+);
+
+
+function h47eTranslate(host, value) {
+  if (
+    typeof value !== "string" ||
+    h47eLanguage(host) === "ru"
+  ) {
+    return value;
+  }
+
+  return value
+    .replace(
+      H47E_I18N_PATTERN,
+      phrase => H47E_I18N[phrase] || phrase
+    )
+    .replace(
+      /(\d)\s+с(?=$|[\s•,;])/gu,
+      "$1 s"
+    );
+}
+
+
+function h47eConfirm(host, message) {
+  return globalThis.confirm(
+    h47eTranslate(host, message)
+  );
+}
+
+
+function h47ePrompt(host, message, value) {
+  return globalThis.prompt(
+    h47eTranslate(host, message),
+    value
+  );
+}
+
+
+function h47eTranslateNode(host, node) {
+  if (!node) return;
+
+  if (node.nodeType === 3) {
+    const parent = node.parentElement;
+
+    if (!parent) return;
+
+    // Preserve user-defined device names.
+    if (parent.closest(
+      "style,script,input,textarea,#panel_select," +
+      "#panel_comparison tr td:first-child"
+    )) {
+      return;
+    }
+
+    let original = node.nodeValue;
+
+    let translated;
+
+    if (
+      parent.id === "subtitle" &&
+      host.config?.name &&
+      original.startsWith(host.config.name)
+    ) {
+      const name = host.config.name;
+
+      translated = name + h47eTranslate(
+        host,
+        original.slice(name.length)
+      );
+    } else {
+      translated = h47eTranslate(host, original);
+    }
+
+    if (translated !== original) {
+      node.nodeValue = translated;
+    }
+
+    return;
+  }
+
+  for (const child of node.childNodes || []) {
+    h47eTranslateNode(host, child);
+  }
+}
+
+
+function h47eStopLocale(host) {
+  host.localeObserver?.disconnect();
+  host.localeObserver = null;
+}
+
+
+function h47eStartLocale(host) {
+  h47eStopLocale(host);
+
+  if (
+    h47eLanguage(host) !== "en" ||
+    !host.shadowRoot
+  ) return;
+
+  h47eTranslateNode(host, host.shadowRoot);
+
+  if (!host.isConnected) return;
+
+  host.localeObserver = new MutationObserver(records => {
+    for (const record of records) {
+      if (record.type === "characterData") {
+        h47eTranslateNode(host, record.target);
+      }
+
+      for (const node of record.addedNodes || []) {
+        h47eTranslateNode(host, node);
+      }
+    }
+  });
+
+  host.localeObserver.observe(host.shadowRoot, {
+    subtree: true,
+    childList: true,
+    characterData: true
+  });
+}
+
+// Module: 01-core.js
+
+class H47ENSPPerformance extends HTMLElement {
+  constructor() {
+    super();
+    this.attachShadow({mode: "open"});
+    this.cache = new Map();
+    this.report = [];
+    this.busy = false;
+  }
+
+  setConfig(config) {
+    this.config = {
+      refresh_seconds: 30,
+      trace_limit: 50,
+      ...config
+    };
+
+    this.cache.clear();
+    this.report = [];
+    this.build();
+  }
+
+  set hass(hass) {
+    const first = !this._hass;
+    this._hass = hass;
+
+    if (!this.config) return;
+
+    this.updateDiagnostics();
+
+    if (first && this.isConnected) this.refresh();
+  }
+
+  connectedCallback() {
+    clearInterval(this.timer);
+
+    this.timer = setInterval(() => {
+      if (!document.hidden) this.refresh();
+    }, (this.config?.refresh_seconds || 30) * 1000);
+
+    if (this._hass) this.refresh();
+  }
+
+  disconnectedCallback() {
+    clearInterval(this.timer);
+  }
+
+  getCardSize() {
+    return 12;
+  }
+
+  build() {
+    this.shadowRoot.innerHTML = `
+      <style>
+        ha-card {
+          padding: 20px;
+        }
+        h2 {
+          margin: 0 0 6px;
+          font-size: 23px;
+        }
+        h3 {
+          margin: 22px 0 12px;
+          font-size: 16px;
+        }
+        .muted {
+          color: var(--secondary-text-color);
+          font-size: 12px;
+        }
+        .grid {
+          display: grid;
+          grid-template-columns: repeat(
+            auto-fit, minmax(135px, 1fr)
+          );
+          gap: 10px;
+          margin: 18px 0;
+        }
+        .metric {
+          padding: 14px;
+          border-radius: 12px;
+          background: var(
+            --secondary-background-color
+          );
+        }
+        .value {
+          font-size: 26px;
+          font-weight: 600;
+          margin-top: 8px;
+        }
+        .row {
+          display: flex;
+          justify-content: space-between;
+          gap: 12px;
+          padding: 10px 0;
+          border-bottom: 1px solid
+            var(--divider-color);
+        }
+        .bar {
+          height: 7px;
+          background: var(
+            --secondary-background-color
+          );
+          border-radius: 8px;
+          overflow: hidden;
+          margin: 6px 0 10px;
+        }
+        .fill {
+          height: 100%;
+          background: #16a34a;
+          border-radius: 8px;
+        }
+        .buttons {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 10px;
+        }
+        button {
+          padding: 12px;
+          border: 1px solid var(--divider-color);
+          border-radius: 10px;
+          background: var(--secondary-background-color);
+          color: var(--primary-text-color);
+          cursor: pointer;
+          font: inherit;
+        }
+        button:hover {
+          border-color: var(--primary-color);
+        }
+        button:disabled {
+          opacity: .5;
+          cursor: default;
+        }
+        #status {
+          margin-top: 14px;
+          overflow-wrap: anywhere;
+        }
+        #notice {
+          margin: 10px 0;
+          color: var(--secondary-text-color);
+        }
+      </style>
+
+      <ha-card>
+        <h2>H47E Performance Monitor</h2>
+        <div class="muted" id="subtitle"></div>
+
+        <div class="grid">
+          ${[
+            ["boot", "Инициализация"],
+            ["home", "Главная"],
+            ["entities", "Датчики"],
+            ["weather", "Погода"],
+            ["calls", "Вызовы ESPHome"],
+            ["duplicates", "Отсечено дублей"],
+            ["errors", "Ошибки"],
+            ["traces", "Трассировки"]
+          ].map(([id, label]) => `
+            <div class="metric">
+              <div class="muted">${label}</div>
+              <div class="value" id="${id}">—</div>
+            </div>
+          `).join("")}
+        </div>
+
+        <h3>Производительность страниц</h3>
+        <div id="pages"></div>
+
+        <h3>Диагностика ESP32</h3>
+        ${[
+          ["heap", "Свободная память"],
+          ["block", "Свободный блок памяти"],
+          ["wifi", "Сигнал Wi-Fi"],
+          ["loop", "Основной цикл"],
+          ["uptime", "Время работы"],
+          ["firmware", "Прошивка ESPHome"],
+          ["tft", "Версия TFT"],
+          ["page", "Текущая страница"]
+        ].map(([id, label]) => `
+          <div class="row">
+            <span>${label}</span>
+            <strong id="diag_${id}">—</strong>
+          </div>
+        `).join("")}
+
+        <h3>Управление тестами</h3>
+        <div class="buttons">
+          <button id="test_pages">Тест страниц</button>
+          <button id="test_buttons">Тест индикаторов</button>
+          <button id="refresh">Обновить данные</button>
+          <button id="export">Экспорт JSON</button>
+        </div>
+
+        <div id="notice"></div>
+        <div class="muted" id="status">
+          Подключение...
+        </div>
+      </ha-card>
+    `;
+
+    this.put(
+      "subtitle",
+      "NSPanel • H47E " + this.config.release
+    );
+
+    this.$("refresh").onclick = () => this.refresh();
+    this.$("export").onclick = () => this.exportJSON();
+
+    this.$("test_pages").onclick = () =>
+      this.runScript(
+        "H47E NSPanel Performance Test",
+        this.config.page_test
+      );
+
+    this.$("test_buttons").onclick = () => {
+      if (!h47eConfirm(this, "Тест будет переключать свет прихожей. Запустить?")) {
+        return;
+      }
+
+      this.runScript(
+        "H47E NSPanel Hardware Buttons Test",
+        this.config.button_test
+      );
+    };
+
+    this.updateDiagnostics();
+  }
+
+  $(id) {
+    return this.shadowRoot.getElementById(id);
+  }
+
+  put(id, value) {
+    const el = this.$(id);
+    if (el) el.textContent = value;
+  }
+
+  updateDiagnostics() {
+    if (!this._hass) return;
+
+    const defaults = {};
+
+    const entities = {
+      ...defaults,
+      ...this.config?.diagnostics
+    };
+
+    for (const [key, entity] of Object.entries(entities)) {
+      const s = this._hass.states[entity];
+
+      this.put(
+        "diag_" + key,
+        s ? [
+          s.state,
+          s.attributes.unit_of_measurement
+        ].filter(Boolean).join(" ") : "—"
+      );
+    }
+  }
+
+  parseTrace(response) {
+    const t = response.timestamp
+      ? response
+      : response.trace;
+
+    if (!t?.timestamp) return null;
+
+    const steps = Object.values(t.trace || {})
+      .flat()
+      .sort((a, b) =>
+        String(a.timestamp).localeCompare(
+          String(b.timestamp)
+        )
+      );
+
+    const trigger = steps.find(
+      s => s.changed_variables?.trigger
+    )?.changed_variables?.trigger || {};
+
+    const event = trigger.event?.data || {};
+
+    const calls = steps.filter(
+      s => s.result?.params?.domain === "esphome"
+    );
+
+    const errors = steps.filter(s => s.error).length;
+
+    return {
+      run_id: t.run_id,
+      start: t.timestamp.start,
+      trigger: trigger.id || "",
+      event: event.type || "",
+      page: event.page || "",
+      entity: event.entity || trigger.entity_id || "",
+      duration_ms: t.timestamp.finish
+        ? Date.parse(t.timestamp.finish) -
+          Date.parse(t.timestamp.start)
+        : null,
+      api_calls: calls.length,
+      delay_ms: steps.reduce(
+        (sum, s) => sum +
+          (typeof s.result?.delay === "number"
+            ? s.result.delay * 1000 : 0),
+        0
+      ),
+      status: t.script_execution,
+      last_step: t.last_step,
+      errors: Math.max(errors, t.error ? 1 : 0),
+      services: calls.map(s => s.result.params.service),
+      timeline: steps.map(s => ({
+        path: s.path,
+        timestamp: s.timestamp,
+        service: s.result?.params?.service,
+        delay: s.result?.delay,
+        error: Boolean(s.error)
+      }))
+    };
+  }
+
+  async refresh() {
+    if (!this._hass || !this.config || this.busy) return;
+
+    this.busy = true;
+    if (this.$("refresh")) this.$("refresh").disabled = true;
+
+    this.put("status", "Получение трассировок...");
+
+    try {
+      const base = {
+        domain: "automation",
+        item_id: this.config.item_id
+      };
+
+      const list = await this._hass.callWS({
+        type: "trace/list",
+        ...base
+      });
+
+      const entries = list
+        .filter(e => e.timestamp?.start)
+        .filter(e => !this.config.since ||
+          Date.parse(e.timestamp.start) >=
+          Date.parse(this.config.since)
+        )
+        .sort((a, b) =>
+          Date.parse(b.timestamp.start) -
+          Date.parse(a.timestamp.start)
+        )
+        .slice(0, this.config.trace_limit);
+
+      const ids = new Set(entries.map(e => e.run_id));
+
+      for (const id of this.cache.keys()) {
+        if (!ids.has(id)) this.cache.delete(id);
+      }
+
+      let skipped = 0;
+
+      for (const e of entries) {
+        if (this.cache.has(e.run_id)) continue;
+
+        try {
+          const raw = await this._hass.callWS({
+            type: "trace/get",
+            ...base,
+            run_id: e.run_id
+          });
+
+          const row = this.parseTrace(raw);
+
+          if (row && row.duration_ms !== null) {
+            this.cache.set(e.run_id, row);
+          } else {
+            skipped++;
+          }
+        } catch {
+          skipped++;
+        }
+      }
+
+      this.report = [...this.cache.values()].sort(
+        (a, b) => Date.parse(a.start) - Date.parse(b.start)
+      );
+
+      this.renderStats();
+
+      this.put(
+        "status",
+        "Обновлено: " +
+        new Date().toLocaleTimeString() +
+        " • Записей: " + this.report.length +
+        " • Пропущено: " + skipped
+      );
+
+    } catch (error) {
+      this.put(
+        "status",
+        "Ошибка API: " + (error.message || String(error))
+      );
+    } finally {
+      this.busy = false;
+      if (this.$("refresh")) this.$("refresh").disabled = false;
+    }
+  }
+
+  renderStats() {
+    const rows = this.report;
+
+    const successful = rows.filter(
+      r => r.status === "finished" && !r.errors
+    );
+
+    const avg = data => data.length
+      ? data.reduce((s, r) => s + r.duration_ms, 0) /
+        data.length
+      : null;
+
+    const ms = v => v === null
+      ? "—"
+      : v.toFixed(1) + " мс";
+
+    const pageRows = names => successful.filter(
+      r => r.event === "page_changed" &&
+        names.includes(r.page)
+    );
+
+    const boot = successful.filter(
+      r => r.event === "boot"
+    ).at(-1);
+
+    this.put(
+      "boot",
+      boot ? (boot.duration_ms / 1000).toFixed(2) + " с" : "—"
+    );
+
+    this.put("home", ms(avg(
+      pageRows(["home", "home_simple"])
+    )));
+
+    this.put("entities", ms(avg(
+      pageRows(["entitypage01"])
+    )));
+
+    this.put("weather", ms(avg(
+      pageRows(["weather01"])
+    )));
+
+    this.put("traces", rows.length);
+
+    this.put("calls", rows.reduce(
+      (s, r) => s + r.api_calls, 0
+    ));
+
+    this.put("errors", rows.reduce(
+      (s, r) => s + r.errors, 0
+    ));
+
+    this.put("duplicates", rows.filter(r =>
+      ["left_button_alt_state", "right_button_alt_state"]
+        .includes(r.trigger) &&
+      r.status === "failed_conditions" &&
+      r.last_step === "condition/0" &&
+      r.api_calls === 0
+    ).length);
+
+    const groups = [
+      ["Главная", ["home", "home_simple"]],
+      ["Устройства 4", ["buttonpage04"]],
+      ["Датчики 1", ["entitypage01"]],
+      ["Датчики 2", ["entitypage02"]],
+      ["Погода", ["weather01"]]
+    ].map(([name, pages]) => {
+      const data = pageRows(pages);
+      return {
+        name,
+        count: data.length,
+        average: avg(data),
+        calls: data.length
+          ? data.reduce((s, r) => s + r.api_calls, 0) /
+            data.length
+          : null
+      };
+    });
+
+    const max = Math.max(
+      1, ...groups.map(g => g.average || 0)
+    );
+
+    this.$("pages").innerHTML = groups.map(g => `
+      <div class="row">
+        <span>${g.name}</span>
+        <strong>${ms(g.average)}</strong>
+      </div>
+      <div class="bar">
+        <div class="fill" style="width:${
+          (g.average || 0) / max * 100
+        }%"></div>
+      </div>
+      <div class="muted">
+        Замеров: ${g.count} • Вызовов: ${
+          g.calls === null ? "—" : g.calls.toFixed(1)
+        }
+      </div>
+    `).join("");
+  }
+
+  async runScript(name, configuredId) {
+    if (!this._hass) return;
+
+    const entity = configuredId ||
+      Object.values(this._hass.states).find(s =>
+        s.entity_id.startsWith("script.") &&
+        s.attributes.friendly_name === name
+      )?.entity_id;
+
+    if (!entity || !this._hass.states[entity]) {
+      this.put("notice", "Скрипт не найден: " + name);
+      return;
+    }
+
+    if (this._hass.states[entity].state === "on") {
+      this.put("notice", "Тест уже выполняется.");
+      return;
+    }
+
+    try {
+      await this._hass.callService(
+        "script", "turn_on", {entity_id: entity}
+      );
+
+      this.put("notice", "Запущен: " + name);
+    } catch (error) {
+      this.put("notice", "Ошибка: " + error.message);
+    }
+  }
+
+  exportJSON() {
+    if (!this.report.length) {
+      this.put("notice", "Нет данных для экспорта.");
+      return;
+    }
+
+    const blob = new Blob(
+      [JSON.stringify(this.report, null, 2)],
+      {type: "application/json"}
+    );
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+
+    a.href = url;
+    a.download = "H47E-NSPanel-performance-" +
+      this.config.release + ".json";
+
+    a.click();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+}
+
+if (!customElements.get("h47e-nspanel-performance")) {
+  customElements.define(
+    "h47e-nspanel-performance",
+    H47ENSPPerformance
+  );
+}
+
+// Module: 02-history-tests.js
+
+class H47ENSPPerformanceV11 extends H47ENSPPerformance {
+
+  build() {
+    super.build();
+
+    this.testRunning = false;
+    this.historyBusy = false;
+    this.lastHistory = 0;
+    this.baseline = null;
+
+    this.storageKey =
+      "h47e-performance-baseline-" + this.config.item_id;
+
+    try {
+      this.baseline = JSON.parse(
+        localStorage.getItem(this.storageKey)
+      );
+    } catch {}
+
+    const style = document.createElement("style");
+
+    style.textContent = `
+      ha-card {
+        max-width: 1440px;
+        margin: 0 auto;
+        padding: 22px;
+      }
+
+      .grid {
+        grid-template-columns: repeat(
+          4, minmax(0, 1fr)
+        );
+      }
+
+      .metric {
+        min-width: 0;
+        border: 1px solid var(--divider-color);
+      }
+
+      .value {
+        font-size: 24px;
+        overflow-wrap: anywhere;
+      }
+
+      .columns {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+
+      .section {
+        padding: 16px;
+        border: 1px solid var(--divider-color);
+        border-radius: 14px;
+        min-width: 0;
+        margin-bottom: 12px;
+      }
+
+      .section h3 {
+        margin-top: 0;
+      }
+
+      .history-chart {
+        width: 100%;
+        height: 85px;
+        display: block;
+      }
+
+      .history-row {
+        margin: 16px 0;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+      }
+
+      td, th {
+        padding: 10px 6px;
+        text-align: right;
+        border-bottom: 1px solid var(--divider-color);
+      }
+
+      td:first-child, th:first-child {
+        text-align: left;
+      }
+
+      progress {
+        width: 100%;
+        accent-color: var(--primary-color);
+        margin: 12px 0;
+      }
+
+      .buttons {
+        margin-top: 10px;
+      }
+
+      @media(max-width: 800px) {
+        .columns {
+          grid-template-columns: 1fr;
+        }
+
+        .grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        ha-card {
+          padding: 12px;
+        }
+      }
+    `;
+
+    this.shadowRoot.append(style);
+
+    const card = this.shadowRoot.querySelector("ha-card");
+    const headings = [...card.querySelectorAll("h3")];
+
+    const columns = document.createElement("div");
+    columns.className = "columns";
+
+    const left = document.createElement("div");
+    left.className = "section";
+
+    const right = document.createElement("div");
+    right.className = "section";
+
+    card.insertBefore(columns, headings[0]);
+
+    columns.append(left, right);
+
+    left.append(headings[0], this.$("pages"));
+    right.append(headings[1]);
+
+    let node = columns.nextElementSibling;
+
+    while (node && node !== headings[2]) {
+      const next = node.nextElementSibling;
+      right.append(node);
+      node = next;
+    }
+
+    const extra = document.createElement("div");
+
+    extra.innerHTML = `
+      <div class="columns">
+        <div class="section">
+          <h3>Сравнение версий</h3>
+
+          <div class="muted" id="baseline_info">
+            Эталон не выбран
+          </div>
+
+          <div id="comparison"></div>
+
+          <div class="buttons">
+            <button id="save_baseline">
+              Сохранить эталон
+            </button>
+            <button id="import_baseline">
+              Импорт JSON
+            </button>
+          </div>
+
+          <input type="file" id="baseline_file"
+                 accept=".json,application/json" hidden>
+        </div>
+
+        <div class="section">
+          <h3>История ESP32 за 24 часа</h3>
+          <div id="history_graphs"></div>
+          <div class="muted" id="history_status">
+            Загрузка истории...
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>Полный тест производительности</h3>
+        <button id="full_test" style="width:100%">
+          Запустить полный тест
+        </button>
+        <progress id="test_progress" max="2" value="0">
+        </progress>
+        <div id="test_status" class="muted">
+          Тест не запущен
+        </div>
+      </div>
+    `;
+
+    card.insertBefore(extra, headings[2]);
+
+    this.$("full_test").onclick = () => {
+      if (h47eConfirm(this, 
+        "Полный тест переключает страницы панели " +
+        "и освещение прихожей. Продолжить?"
+      )) this.runTests(["pages", "buttons"]);
+    };
+
+    this.$("save_baseline").onclick = () =>
+      this.saveBaseline(this.config.release, this.report);
+
+    this.$("import_baseline").onclick = () =>
+      this.$("baseline_file").click();
+
+    this.$("baseline_file").onchange = e =>
+      this.importBaseline(e.target.files[0]);
+
+    this.put(
+      "subtitle",
+      "NSPanel • Monitor 1.1 • Blueprint " +
+      this.config.release
+    );
+
+    this.updateDiagnostics();
+    this.renderComparison();
+  }
+
+  updateDiagnostics() {
+    super.updateDiagnostics();
+
+    if (!this._hass) return;
+
+    for (const key of ["heap", "block"]) {
+      const el = this.$("diag_" + key);
+      const n = parseFloat(el?.textContent);
+
+      if (Number.isFinite(n)) {
+        el.textContent = (n / 1024).toFixed(1) + " КиБ";
+      }
+    }
+
+    const el = this.$("diag_uptime");
+    const seconds = parseFloat(el?.textContent);
+
+    if (Number.isFinite(seconds)) {
+      const days = Math.floor(seconds / 86400);
+      const hours = Math.floor(seconds % 86400 / 3600);
+      const mins = Math.floor(seconds % 3600 / 60);
+
+      el.textContent =
+        (days ? days + " д. " : "") +
+        hours + " ч. " + mins + " мин.";
+    }
+
+    this.updateTestButtons();
+  }
+
+  async refresh() {
+    if (this.busy) return;
+
+    await super.refresh();
+
+    if (Date.now() - this.lastHistory > 60000) {
+      await this.loadHistory();
+    }
+  }
+
+  renderStats() {
+    super.renderStats();
+    this.renderComparison();
+  }
+
+  summarize(rows) {
+    const groups = [
+      ["Главная", ["home", "home_simple"]],
+      ["Устройства 4", ["buttonpage04"]],
+      ["Датчики 1", ["entitypage01"]],
+      ["Датчики 2", ["entitypage02"]],
+      ["Погода", ["weather01"]]
+    ];
+
+    return groups.map(([name, pages]) => {
+      const data = rows.filter(r =>
+        r.status === "finished" &&
+        !r.errors &&
+        r.event === "page_changed" &&
+        pages.includes(r.page) &&
+        Number.isFinite(r.duration_ms)
+      );
+
+      return {
+        name,
+        count: data.length,
+        average: data.length
+          ? data.reduce((s, r) => s + r.duration_ms, 0) /
+            data.length
+          : null
+      };
+    });
+  }
+
+  saveBaseline(version, rows) {
+    if (!Array.isArray(rows) || !rows.length) {
+      this.put("notice", "Нет данных для эталона");
+      return;
+    }
+
+    this.baseline = {
+      version: String(version),
+      saved: new Date().toISOString(),
+      metrics: this.summarize(rows)
+    };
+
+    try {
+      localStorage.setItem(
+        this.storageKey,
+        JSON.stringify(this.baseline)
+      );
+
+      this.put("notice", "Эталон сохранён: " + version);
+    } catch {
+      this.put("notice", "Эталон сохранён только в памяти");
+    }
+
+    this.renderComparison();
+  }
+
+  async importBaseline(file) {
+    if (!file) return;
+
+    try {
+      const rows = JSON.parse(await file.text());
+
+      if (!Array.isArray(rows) ||
+          !rows.some(r => r?.event === "page_changed")) {
+        throw new Error("Неверный формат отчёта");
+      }
+
+      const version =
+        file.name.match(/\d+\.\d+\.\d+/)?.[0] ||
+        "Импорт";
+
+      this.saveBaseline(
+        version,
+        rows.filter(r => r && typeof r === "object")
+      );
+    } catch (error) {
+      this.put("notice", "Ошибка импорта: " + error.message);
+    }
+
+    this.$("baseline_file").value = "";
+  }
+
+  renderComparison() {
+    const target = this.$("comparison");
+
+    if (!target) return;
+
+    target.replaceChildren();
+
+    const current = this.summarize(this.report || []);
+
+    const table = document.createElement("table");
+
+    const addRow = (values, header = false) => {
+      const tr = document.createElement("tr");
+
+      for (const value of values) {
+        const td = document.createElement(
+          header ? "th" : "td"
+        );
+
+        td.textContent = value;
+        tr.append(td);
+      }
+
+      table.append(tr);
+    };
+
+    const baseline = this.baseline;
+
+    this.put(
+      "baseline_info",
+      baseline
+        ? "Эталон: " + baseline.version
+        : "Импортируй эталонный отчёт"
+    );
+
+    addRow([
+      "Страница",
+      baseline?.version || "Эталон",
+      this.config.release,
+      "Разница"
+    ], true);
+
+    for (const row of current) {
+      const old = baseline?.metrics?.find(
+        m => m.name === row.name
+      );
+
+      const a = old?.average;
+      const b = row.average;
+
+      const change =
+        Number.isFinite(a) &&
+        Number.isFinite(b) &&
+        a > 0
+          ? (b - a) / a * 100
+          : null;
+
+      addRow([
+        row.name,
+        Number.isFinite(a) ? a.toFixed(1) : "—",
+        Number.isFinite(b) ? b.toFixed(1) : "—",
+        change === null
+          ? "—"
+          : (change > 0 ? "+" : "") +
+            change.toFixed(1) + "%"
+      ]);
+    }
+
+    target.append(table);
+  }
+
+  async loadHistory() {
+    if (!this._hass || !this.$("history_graphs") ||
+        this.historyBusy) return;
+
+    this.historyBusy = true;
+    this.lastHistory = Date.now();
+
+    const sensors = [
+      [
+        this.config.diagnostics?.heap ||
+        "",
+        "Свободная память", 1024, "КиБ"
+      ],
+      [
+        this.config.diagnostics?.wifi ||
+        "",
+        "Wi-Fi RSSI", 1, "dBm"
+      ],
+      [
+        this.config.diagnostics?.loop ||
+        "",
+        "Loop Time", 1, "мс"
+      ]
+    ].filter(([id]) =>
+      id && this._hass.states[id]
+    );
+
+    if (!sensors.length) {
+      this.$("history_graphs").replaceChildren();
+      this.put("history_status",
+        "Диагностические датчики не настроены");
+      this.historyBusy = false;
+      return;
+    }
+
+    try {
+      const start = new Date(
+        Date.now() - 86400000
+      ).toISOString();
+
+      const query = "history/period/" + start +
+        "?filter_entity_id=" +
+        encodeURIComponent(sensors.map(s => s[0]).join(",")) +
+        "&minimal_response&no_attributes" +
+        "&significant_changes_only=0";
+
+      const history = await this._hass.callApi("GET", query);
+
+      const target = this.$("history_graphs");
+      target.replaceChildren();
+
+      for (const [id, name, scale, unit] of sensors) {
+        const states = history.find(
+          list => list[0]?.entity_id === id
+        ) || [];
+
+        const points = states.map(s => ({
+          value: parseFloat(s.state) / scale,
+          time: Date.parse(s.last_updated || s.last_changed)
+        })).filter(p =>
+          Number.isFinite(p.value) &&
+          Number.isFinite(p.time)
+        ).sort((a, b) => a.time - b.time);
+
+        this.drawHistory(target, name, points, unit);
+      }
+
+      this.put(
+        "history_status",
+        "История Home Assistant • Последние 24 часа"
+      );
+
+    } catch (error) {
+      this.put("history_status",
+        "История недоступна: " + error.message);
+    } finally {
+      this.historyBusy = false;
+    }
+  }
+
+  drawHistory(target, name, points, unit) {
+    const row = document.createElement("div");
+    row.className = "history-row";
+
+    const label = document.createElement("div");
+    label.textContent = name;
+    row.append(label);
+
+    if (!points.length) {
+      const empty = document.createElement("div");
+      empty.className = "muted";
+      empty.textContent = "Нет записей Recorder";
+      row.append(empty);
+      target.append(row);
+      return;
+    }
+
+    const values = points.map(p => p.value);
+    const min = Math.min(...values);
+    const max = Math.max(...values);
+    const range = Math.max(max - min, 0.001);
+
+    const svgNS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(svgNS, "svg");
+
+    svg.setAttribute("viewBox", "0 0 400 85");
+    svg.setAttribute("class", "history-chart");
+    svg.setAttribute("preserveAspectRatio", "none");
+
+    const line = document.createElementNS(svgNS, "polyline");
+
+    const end = Date.now();
+    const start = end - 86400000;
+
+    const coords = points.map(p => {
+      const x = Math.max(
+        0, Math.min(400, (p.time - start) / 86400000 * 400)
+      );
+
+      const y = max === min
+        ? 42
+        : 80 - (p.value - min) / range * 75;
+
+      return x.toFixed(1) + "," + y.toFixed(1);
+    }).join(" ");
+
+    line.setAttribute("points", coords);
+    line.setAttribute("fill", "none");
+    line.setAttribute("stroke", "var(--primary-color)");
+    line.setAttribute("stroke-width", "2");
+    line.setAttribute("vector-effect", "non-scaling-stroke");
+
+    svg.append(line);
+    row.append(svg);
+
+    const stats = document.createElement("div");
+
+    stats.className = "muted";
+    stats.textContent =
+      "Мин: " + min.toFixed(1) +
+      " • Макс: " + max.toFixed(1) +
+      " " + unit +
+      " • Записей: " + points.length;
+
+    row.append(stats);
+    target.append(row);
+  }
+
+  scriptId(kind) {
+    const name = kind === "pages"
+      ? "H47E NSPanel Performance Test"
+      : "H47E NSPanel Hardware Buttons Test";
+
+    const configured = kind === "pages"
+      ? this.config.page_test
+      : this.config.button_test;
+
+    return configured ||
+      Object.values(this._hass?.states || {}).find(s =>
+        s.entity_id.startsWith("script.") &&
+        s.attributes.friendly_name === name
+      )?.entity_id;
+  }
+
+  scriptsActive() {
+    return ["pages", "buttons"].some(kind => {
+      const id = this.scriptId(kind);
+      return this._hass?.states[id]?.state === "on";
+    });
+  }
+
+  updateTestButtons() {
+    const disabled = this.testRunning || this.scriptsActive();
+
+    for (const id of [
+      "full_test", "test_pages", "test_buttons"
+    ]) {
+      const el = this.$(id);
+      if (el) el.disabled = disabled;
+    }
+  }
+
+  async runScript(name) {
+    const kind = name === "H47E NSPanel Performance Test"
+      ? "pages" : "buttons";
+
+    await this.runTests([kind]);
+  }
+
+  async runTests(kinds) {
+    if (!this._hass || this.testRunning ||
+        this.scriptsActive()) return;
+
+    this.testRunning = true;
+    this.updateTestButtons();
+
+    const progress = this.$("test_progress");
+
+    progress.max = kinds.length;
+    progress.value = 0;
+
+    try {
+      for (const [index, kind] of kinds.entries()) {
+        const id = this.scriptId(kind);
+
+        if (!id || !this._hass.states[id]) {
+          throw new Error("Скрипт не найден: " + kind);
+        }
+
+        if (this.scriptsActive()) {
+          throw new Error("Другой тест уже запущен");
+        }
+
+        this.put(
+          "test_status",
+          "Этап " + (index + 1) + " из " + kinds.length +
+          ": " + (kind === "pages"
+            ? "Переключение страниц"
+            : "Проверка индикаторов")
+        );
+
+        // Direct script service waits for completion.
+        await this._hass.callService(
+          "script", id.split(".")[1], {}
+        );
+
+        progress.value = index + 1;
+      }
+
+      this.put("test_status", "Все этапы завершены");
+      await this.refresh();
+
+    } catch (error) {
+      this.put("test_status", "Ошибка: " + error.message);
+    } finally {
+      this.testRunning = false;
+      this.updateTestButtons();
+    }
+  }
+}
+
+if (!customElements.get("h47e-nspanel-performance-v11")) {
+  customElements.define(
+    "h47e-nspanel-performance-v11",
+    H47ENSPPerformanceV11
+  );
+}
+
+// Module: 03-archive.js
+
+class H47ENSPPerformanceV12 extends H47ENSPPerformanceV11 {
+
+  build() {
+    super.build();
+
+    this.archiveKey =
+      "h47e-performance-archive-v1-" + this.config.item_id;
+
+    this.archiveRows = [];
+    this.archiveMessage = "";
+
+    try {
+      this.archiveRows = this.readArchive();
+    } catch (e) {
+      this.archiveMessage = "Ошибка чтения архива: " + e.message;
+    }
+
+    const section = document.createElement("div");
+    section.className = "section";
+
+    section.innerHTML = `
+      <h3>Архив производительности</h3>
+
+      <div class="grid">
+        <div class="metric">
+          <div class="muted">Записей в архиве</div>
+          <div class="value" id="archive_count">0</div>
+        </div>
+
+        <div class="metric">
+          <div class="muted">Версий Blueprint</div>
+          <div class="value" id="archive_versions">0</div>
+        </div>
+      </div>
+
+      <div class="row">
+        <span>Версия Blueprint</span>
+        <select id="archive_select"
+                style="color:var(--primary-text-color);
+                       background:var(--card-background-color);
+                       padding:8px;
+                       border-radius:8px">
+        </select>
+      </div>
+
+      <div id="archive_summary"></div>
+      <div id="archive_table"></div>
+
+      <div class="buttons">
+        <button id="archive_import">Импорт истории</button>
+        <button id="archive_export">Экспорт архива</button>
+      </div>
+
+      <input type="file"
+             id="archive_file"
+             accept=".json,application/json"
+             hidden>
+
+      <div class="muted"
+           style="margin-top:12px"
+           id="archive_status">
+      </div>
+    `;
+
+    const card = this.shadowRoot.querySelector("ha-card");
+
+    card.insertBefore(section, this.$("status"));
+
+    this.$("archive_select").onchange = () => {
+      this.renderArchive();
+    };
+
+    this.$("archive_import").onclick = () => {
+      this.$("archive_file").click();
+    };
+
+    this.$("archive_file").onchange = e => {
+      this.importArchive(e.target.files[0]);
+    };
+
+    this.$("archive_export").onclick = () => {
+      this.exportArchive();
+    };
+
+    this.put(
+      "subtitle",
+      "NSPanel • Monitor 1.2 • Blueprint " +
+      this.config.release
+    );
+
+    this.renderArchive();
+  }
+
+  validVersion(version) {
+    return /^\d+\.\d+\.\d+$/.test(String(version));
+  }
+
+  normalizeArchiveRow(r, version) {
+    if (!r || typeof r !== "object" ||
+        !this.validVersion(version) ||
+        typeof r.run_id !== "string" ||
+        !r.run_id ||
+        !Number.isFinite(Date.parse(r.start)) ||
+        !Number.isFinite(r.duration_ms) ||
+        r.duration_ms < 0) {
+      return null;
+    }
+
+    const text = v => typeof v === "string"
+      ? v.slice(0, 250) : "";
+
+    const number = v => Number.isFinite(v)
+      ? Math.max(0, v) : 0;
+
+    const row = {
+      version: String(version),
+      run_id: r.run_id,
+      start: r.start,
+      trigger: text(r.trigger),
+      event: text(r.event),
+      page: text(r.page),
+      entity: text(r.entity),
+      duration_ms: r.duration_ms,
+      api_calls: number(r.api_calls),
+      delay_ms: number(r.delay_ms),
+      status: text(r.status),
+      last_step: text(
+        r.last_step || r.timeline?.at?.(-1)?.path
+      ),
+      errors: number(r.errors)
+    };
+
+    const significant =
+      ["boot", "page_changed"].includes(row.event) ||
+      [
+        "left_button_state",
+        "left_button_alt_state",
+        "right_button_state",
+        "right_button_alt_state"
+      ].includes(row.trigger) ||
+      row.errors > 0 ||
+      row.status === "error";
+
+    return significant ? row : null;
+  }
+
+  readArchive() {
+    const raw = localStorage.getItem(this.archiveKey);
+
+    if (!raw) return [];
+
+    const rows = JSON.parse(raw);
+
+    if (!Array.isArray(rows)) {
+      throw new Error("Неверный формат хранилища");
+    }
+
+    return rows.map(r =>
+      this.normalizeArchiveRow(r, r?.version)
+    ).filter(Boolean);
+  }
+
+  mergeArchive(rows) {
+    let stored;
+
+    try {
+      stored = this.readArchive();
+    } catch (error) {
+      this.archiveMessage =
+        "Не удалось прочитать хранилище: " + error.message;
+
+      this.renderArchive();
+      return 0;
+    }
+
+    const map = new Map();
+
+    for (const row of [...stored, ...this.archiveRows]) {
+      map.set(row.run_id, row);
+    }
+
+    let added = 0;
+
+    for (const row of rows) {
+      if (!row || map.has(row.run_id)) continue;
+
+      map.set(row.run_id, row);
+      added++;
+    }
+
+    const sorted = [...map.values()].sort(
+      (a, b) => Date.parse(a.start) - Date.parse(b.start)
+    );
+
+    // Keep the latest successful boot for each version.
+    const pinned = new Map();
+
+    for (const row of sorted) {
+      if (row.event === "boot" &&
+          row.status === "finished" &&
+          !row.errors) {
+        pinned.set(row.version, row);
+      }
+    }
+
+    const protectedRows = [...pinned.values()].slice(-3000);
+
+    const protectedIds = new Set(
+      protectedRows.map(r => r.run_id)
+    );
+
+    const remaining = sorted.filter(
+      r => !protectedIds.has(r.run_id)
+    );
+
+    const capacity = 3000 - protectedRows.length;
+
+    const recent = capacity
+      ? remaining.slice(-capacity)
+      : [];
+
+    this.archiveRows = [
+      ...protectedRows, ...recent
+    ].sort(
+      (a, b) => Date.parse(a.start) - Date.parse(b.start)
+    );
+
+    try {
+      localStorage.setItem(
+        this.archiveKey,
+        JSON.stringify(this.archiveRows)
+      );
+
+      this.archiveMessage =
+        "Сохранено в браузере • Новых записей: " + added;
+
+    } catch (error) {
+      this.archiveMessage =
+        "Архив только в памяти! " +
+        "Выполни экспорт: " + error.message;
+    }
+
+    this.renderArchive();
+
+    return added;
+  }
+
+  renderStats() {
+    super.renderStats();
+
+    if (!this.$("archive_count")) return;
+
+    // Avoid assigning old traces to a new release.
+    if (!this.validVersion(this.config.release) ||
+        !Number.isFinite(Date.parse(this.config.since))) {
+      this.archiveMessage =
+        "Для архива необходимо указать release и since";
+
+      this.renderArchive();
+      return;
+    }
+
+    const since = Date.parse(this.config.since);
+
+    const rows = this.report
+      .filter(r => Date.parse(r.start) >= since)
+      .map(r =>
+        this.normalizeArchiveRow(r, this.config.release)
+      )
+      .filter(Boolean);
+
+    this.mergeArchive(rows);
+  }
+
+  async importArchive(file) {
+    if (!file) return;
+
+    try {
+      const rows = JSON.parse(await file.text());
+
+      if (!Array.isArray(rows) || !rows.length) {
+        throw new Error("Некорректный JSON");
+      }
+
+      let version = file.name.match(/\d+\.\d+\.\d+/)?.[0];
+
+      if (rows.some(r => !this.validVersion(r?.version))) {
+        version = h47ePrompt(this, 
+          "Версия Blueprint импортируемого отчёта:",
+          version || ""
+        );
+
+        if (!this.validVersion(version)) {
+          throw new Error("Версия не указана");
+        }
+      }
+
+      const normalized = rows.map(r =>
+        this.normalizeArchiveRow(
+          r,
+          this.validVersion(r?.version)
+            ? r.version : version
+        )
+      ).filter(Boolean);
+
+      if (!normalized.length) {
+        throw new Error("Нет подходящих записей");
+      }
+
+      this.mergeArchive(normalized);
+
+    } catch (error) {
+      this.archiveMessage =
+        "Ошибка импорта: " + error.message;
+    }
+
+    this.$("archive_file").value = "";
+    this.renderArchive();
+  }
+
+  renderArchive() {
+    const select = this.$("archive_select");
+
+    if (!select) return;
+
+    const rows = this.archiveRows || [];
+
+    const versions = [...new Set(
+      rows.map(r => r.version)
+    )].sort((a, b) =>
+      a.localeCompare(b, undefined, {numeric: true})
+    );
+
+    const selected = select.value ||
+      this.config.release;
+
+    select.replaceChildren();
+
+    for (const version of versions) {
+      const option = document.createElement("option");
+
+      option.value = version;
+      option.textContent = version;
+
+      select.append(option);
+    }
+
+    select.value = versions.includes(selected)
+      ? selected
+      : versions.at(-1) || "";
+
+    this.put("archive_count", rows.length);
+    this.put("archive_versions", versions.length);
+
+    const data = rows.filter(
+      r => r.version === select.value
+    );
+
+    const success = data.filter(
+      r => r.status === "finished" && !r.errors
+    );
+
+    const boot = success.filter(
+      r => r.event === "boot"
+    ).at(-1);
+
+    const duplicates = data.filter(r =>
+      [
+        "left_button_alt_state",
+        "right_button_alt_state"
+      ].includes(r.trigger) &&
+      r.status === "failed_conditions" &&
+      r.last_step === "condition/0" &&
+      r.api_calls === 0
+    ).length;
+
+    const errors = data.reduce(
+      (sum, r) => sum + r.errors, 0
+    );
+
+    const calls = data.reduce(
+      (sum, r) => sum + r.api_calls, 0
+    );
+
+    const summary = this.$("archive_summary");
+
+    summary.textContent =
+      "Записей: " + data.length +
+      " • Загрузка: " +
+      (boot ? (boot.duration_ms / 1000).toFixed(2) + " с" : "—") +
+      " • Дубли: " + duplicates +
+      " • API: " + calls +
+      " • Ошибки: " + errors;
+
+    summary.style.padding = "12px 0";
+
+    const target = this.$("archive_table");
+    target.replaceChildren();
+
+    const table = document.createElement("table");
+
+    const addRow = (values, header = false) => {
+      const tr = document.createElement("tr");
+
+      for (const value of values) {
+        const cell = document.createElement(
+          header ? "th" : "td"
+        );
+
+        cell.textContent = value;
+        tr.append(cell);
+      }
+
+      table.append(tr);
+    };
+
+    addRow([
+      "Страница", "Замеров", "Среднее",
+      "Медиана", "Макс."
+    ], true);
+
+    const groups = [
+      ["Главная", ["home", "home_simple"]],
+      ["Устройства 4", ["buttonpage04"]],
+      ["Датчики 1", ["entitypage01"]],
+      ["Датчики 2", ["entitypage02"]],
+      ["Погода", ["weather01"]]
+    ];
+
+    for (const [name, pages] of groups) {
+      const times = success.filter(r =>
+        r.event === "page_changed" &&
+        pages.includes(r.page)
+      ).map(r => r.duration_ms).sort((a, b) => a - b);
+
+      const n = times.length;
+
+      const average = n
+        ? times.reduce((a, b) => a + b, 0) / n
+        : null;
+
+      const median = n
+        ? (times[Math.floor((n - 1) / 2)] +
+           times[Math.floor(n / 2)]) / 2
+        : null;
+
+      const ms = v => v === null || v === undefined
+        ? "—" : v.toFixed(1) + " мс";
+
+      addRow([
+        name,
+        n,
+        ms(average),
+        ms(median),
+        ms(times.at(-1))
+      ]);
+    }
+
+    target.append(table);
+
+    this.put(
+      "archive_status",
+      this.archiveMessage ||
+      "Локальный архив • Лимит: 3000 записей"
+    );
+  }
+
+  exportArchive() {
+    if (!this.archiveRows.length) {
+      this.put("archive_status", "Архив пуст");
+      return;
+    }
+
+    const blob = new Blob(
+      [JSON.stringify(this.archiveRows, null, 2)],
+      {type: "application/json"}
+    );
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+
+    a.href = url;
+
+    a.download =
+      "H47E-NSPanel-archive-" +
+      new Date().toISOString().slice(0, 10) +
+      ".json";
+
+    a.click();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+}
+
+if (!customElements.get("h47e-nspanel-performance-v12")) {
+  customElements.define(
+    "h47e-nspanel-performance-v12",
+    H47ENSPPerformanceV12
+  );
+}
+
+// Module: 04-rtt.js
+
+class H47ENSPPerformanceV13 extends H47ENSPPerformanceV12 {
+
+  build() {
+    super.build();
+
+    this.rttBusy = false;
+    this.rttPending = null;
+
+    this.rttKey =
+      "h47e-performance-rtt-" + this.config.item_id;
+
+    try {
+      this.rttSessions = JSON.parse(
+        localStorage.getItem(this.rttKey) || "[]"
+      );
+
+      if (!Array.isArray(this.rttSessions)) {
+        this.rttSessions = [];
+      }
+    } catch {
+      this.rttSessions = [];
+    }
+
+    const section = document.createElement("div");
+    section.className = "section";
+
+    section.innerHTML = `
+      <h3>Скорость смены страниц · RTT</h3>
+
+      <div class="grid">
+        <div class="metric">
+          <div class="muted">Среднее RTT</div>
+          <div class="value" id="rtt_avg">—</div>
+        </div>
+
+        <div class="metric">
+          <div class="muted">Медиана</div>
+          <div class="value" id="rtt_median">—</div>
+        </div>
+
+        <div class="metric">
+          <div class="muted">Максимум</div>
+          <div class="value" id="rtt_max">—</div>
+        </div>
+
+        <div class="metric">
+          <div class="muted">Успешные замеры</div>
+          <div class="value" id="rtt_count">0</div>
+        </div>
+      </div>
+
+      <div id="rtt_table"></div>
+
+      <div class="buttons">
+        <button id="rtt_start">
+          Тест скорости переходов
+        </button>
+
+        <button id="rtt_export">
+          Экспорт RTT
+        </button>
+      </div>
+
+      <progress id="rtt_progress" max="15" value="0">
+      </progress>
+
+      <div class="muted" id="rtt_status">
+        Тест не запущен
+      </div>
+
+      <h3>Последние тесты RTT</h3>
+      <div id="rtt_history"></div>
+    `;
+
+    const card = this.shadowRoot.querySelector("ha-card");
+    card.insertBefore(section, this.$("status"));
+
+    this.$("rtt_start").onclick = () => {
+      if (h47eConfirm(this, 
+        "Панель будет переключать страницы. " +
+        "Во время теста не пользуйся экраном."
+      )) {
+        this.runRTT();
+      }
+    };
+
+    this.$("rtt_export").onclick = () =>
+      this.exportRTT();
+
+    this.put(
+      "subtitle",
+      "NSPanel • Monitor 1.3 • Blueprint " +
+      this.config.release
+    );
+
+    this.renderRTT(this.rttSessions.at(-1));
+    this.updateTestButtons();
+  }
+
+  updateTestButtons() {
+    super.updateTestButtons();
+
+    const button = this.$("rtt_start");
+
+    if (button) {
+      button.disabled =
+        this.rttBusy ||
+        this.testRunning ||
+        this.scriptsActive();
+    }
+  }
+
+  sleep(ms) {
+    return new Promise(resolve =>
+      setTimeout(resolve, ms)
+    );
+  }
+
+  median(values) {
+    if (!values.length) return null;
+
+    const sorted = [...values].sort((a, b) => a - b);
+    const n = sorted.length;
+
+    return (
+      sorted[Math.floor((n - 1) / 2)] +
+      sorted[Math.floor(n / 2)]
+    ) / 2;
+  }
+
+  rttService() {
+    return this.config.panel_service_prefix;
+  }
+
+  onPageEvent(event) {
+    const data = event.data || {};
+    const pending = this.rttPending;
+
+    if (!pending) return;
+
+    if (data.device_id !== this.config.panel_device_id) {
+      return;
+    }
+
+    if (data.type !== "page_changed") return;
+    if (data.page !== pending.page) return;
+
+    const elapsed = performance.now() - pending.started;
+
+    pending.finish(null, elapsed);
+  }
+
+  measurePage(page) {
+    return new Promise((resolve, reject) => {
+      const prefix = this.rttService();
+
+      let timer;
+
+      const pending = {
+        page,
+        started: performance.now(),
+
+        finish: (error, elapsed) => {
+          if (this.rttPending !== pending) return;
+
+          clearTimeout(timer);
+          this.rttPending = null;
+
+          if (error) {
+            reject(error);
+          } else {
+            resolve(elapsed);
+          }
+        }
+      };
+
+      this.rttPending = pending;
+
+      timer = setTimeout(() => {
+        pending.finish(
+          new Error("Нет подтверждения страницы: " + page)
+        );
+      }, 10000);
+
+      Promise.resolve().then(() =>
+        this._hass.callService(
+          "esphome",
+          prefix + "_component_text_list",
+          {
+            page: "mem",
+            id: "command",
+            txt_list: ["page " + page]
+          }
+        )
+      ).catch(error => pending.finish(error));
+    });
+  }
+
+  async runRTT() {
+    if (
+      !this._hass ||
+      this.rttBusy ||
+      this.testRunning ||
+      this.scriptsActive()
+    ) return;
+
+    if (!this.config.panel_device_id) {
+      this.put("rtt_status", "Не указан panel_device_id");
+      return;
+    }
+
+    this.rttBusy = true;
+    this.testRunning = true;
+    this.updateTestButtons();
+
+    const pages = [
+      "entitypage01",
+      "entitypage02",
+      "weather01",
+      "buttonpage04",
+      "home_simple"
+    ];
+
+    const session = {
+      version: this.config.release,
+      started: new Date().toISOString(),
+      finished: null,
+      status: "running",
+      samples: []
+    };
+
+    const progress = this.$("rtt_progress");
+
+    const cycles = [3, 5, 10, 20].includes(
+      Number(this.config.rtt_cycles)
+    ) ? Number(this.config.rtt_cycles) : 3;
+
+    progress.max = pages.length * cycles;
+    progress.value = 0;
+
+    let unsubscribe;
+
+    try {
+      this.put("rtt_status", "Подключение к событиям...");
+
+      unsubscribe =
+        await this._hass.connection.subscribeEvents(
+          event => this.onPageEvent(event),
+          "esphome.nspanel_easy"
+        );
+
+      this.put("rtt_status", "Пробуждение панели...");
+
+      await this._hass.callService(
+        "esphome",
+        this.rttService() + "_component_val",
+        {
+          page: "mem",
+          id: "wake_up",
+          val: 1
+        }
+      );
+
+      await this.sleep(2000);
+
+      const pageEntity =
+        this.config.diagnostics?.page;
+
+      const current =
+        this._hass.states[pageEntity]?.state;
+
+      if (!current ||
+          ["unknown", "unavailable"].includes(current)) {
+        throw new Error(
+          "Текущая страница NSPanel недоступна"
+        );
+      }
+
+      if (current !== "home_simple") {
+        this.put(
+          "rtt_status",
+          "Подготовка главной страницы..."
+        );
+
+        await this.measurePage("home_simple");
+        await this.sleep(2000);
+      }
+
+      for (let round = 1; round <= cycles; round++) {
+        for (const page of pages) {
+
+          if (!this.isConnected || document.hidden) {
+            throw new Error(
+              "Карточка закрыта или вкладка скрыта"
+            );
+          }
+
+          this.put(
+            "rtt_status",
+            "Цикл " + round + "/" + cycles + " • " + page
+          );
+
+          const fromPage =
+            this._hass.states[pageEntity]?.state || "";
+
+          const sample = {
+            round,
+            from: fromPage,
+            page,
+            start: new Date().toISOString(),
+            rtt_ms: null,
+            status: "pending"
+          };
+
+          session.samples.push(sample);
+
+          try {
+            if (fromPage === page) {
+              throw new Error(
+                "Страница уже открыта: " + page
+              );
+            }
+
+            const time = await this.measurePage(page);
+
+            sample.rtt_ms = Number(time.toFixed(2));
+            sample.status = "ok";
+
+          } catch (error) {
+            sample.status = "error";
+            sample.error = error.message;
+            throw error;
+          }
+
+          progress.value = session.samples.length;
+
+          this.renderRTT(session);
+
+          // Allow Blueprint to finish updating the page.
+          await this.sleep(2000);
+        }
+      }
+
+      session.status = "finished";
+
+    } catch (error) {
+      session.status = "error";
+      session.error = error.message;
+
+    } finally {
+      if (this.rttPending) {
+        this.rttPending.finish(
+          new Error("Тест остановлен")
+        );
+      }
+
+      if (unsubscribe) {
+        try {
+          await unsubscribe();
+        } catch {}
+      }
+
+      session.finished = new Date().toISOString();
+
+      this.rttSessions.push(session);
+      this.rttSessions = this.rttSessions.slice(-30);
+
+      let storageMessage = "";
+
+      try {
+        localStorage.setItem(
+          this.rttKey,
+          JSON.stringify(this.rttSessions)
+        );
+      } catch {
+        storageMessage = " • Архив только в памяти";
+      }
+
+      this.rttBusy = false;
+      this.testRunning = false;
+      this.updateTestButtons();
+
+      this.renderRTT(session);
+
+      this.put(
+        "rtt_status",
+        (session.status === "finished"
+          ? "Тест завершён"
+          : "Тест остановлен: " + session.error) +
+        storageMessage
+      );
+
+      await this.refresh();
+    }
+  }
+
+  renderRTT(session) {
+    if (!this.$("rtt_table")) return;
+
+    const samples = session?.samples || [];
+
+    const valid = samples.filter(s =>
+      s.status === "ok" &&
+      Number.isFinite(s.rtt_ms)
+    );
+
+    const values = valid.map(s => s.rtt_ms);
+
+    const avg = a => a.length
+      ? a.reduce((s, n) => s + n, 0) / a.length
+      : null;
+
+    const ms = n => Number.isFinite(n)
+      ? n.toFixed(1) + " мс"
+      : "—";
+
+    this.put("rtt_avg", ms(avg(values)));
+    this.put("rtt_median", ms(this.median(values)));
+    this.put("rtt_max", ms(
+      values.length ? Math.max(...values) : null
+    ));
+
+    this.put(
+      "rtt_count",
+      valid.length + "/" + samples.length
+    );
+
+    const groups = [
+      ["Главная", "home_simple"],
+      ["Датчики 1", "entitypage01"],
+      ["Датчики 2", "entitypage02"],
+      ["Погода", "weather01"],
+      ["Устройства 4", "buttonpage04"]
+    ];
+
+    const target = this.$("rtt_table");
+    target.replaceChildren();
+
+    const table = document.createElement("table");
+
+    const addRow = (values, header = false) => {
+      const tr = document.createElement("tr");
+
+      for (const value of values) {
+        const cell = document.createElement(
+          header ? "th" : "td"
+        );
+
+        cell.textContent = value;
+        tr.append(cell);
+      }
+
+      table.append(tr);
+    };
+
+    addRow([
+      "Страница",
+      "Замеров",
+      "Среднее",
+      "Медиана",
+      "Макс."
+    ], true);
+
+    for (const [name, page] of groups) {
+      const data = valid.filter(s =>
+        s.page === page
+      ).map(s => s.rtt_ms);
+
+      addRow([
+        name,
+        data.length,
+        ms(avg(data)),
+        ms(this.median(data)),
+        ms(data.length ? Math.max(...data) : null)
+      ]);
+    }
+
+    target.append(table);
+
+    const history = this.$("rtt_history");
+    history.replaceChildren();
+
+    for (const item of [...this.rttSessions].reverse().slice(0, 5)) {
+
+      const data = (item.samples || []).filter(
+        s => s.status === "ok" &&
+        Number.isFinite(s.rtt_ms)
+      ).map(s => s.rtt_ms);
+
+      const row = document.createElement("div");
+      row.className = "row";
+
+      const left = document.createElement("span");
+
+      left.textContent =
+        new Date(item.started).toLocaleString() +
+        " • " + item.version;
+
+      const right = document.createElement("strong");
+
+      right.textContent =
+        ms(avg(data)) + " • " + data.length +
+        " • " + item.status;
+
+      row.append(left, right);
+      history.append(row);
+    }
+  }
+
+  exportRTT() {
+    if (!this.rttSessions.length) {
+      this.put("rtt_status", "Нет сохранённых тестов RTT");
+      return;
+    }
+
+    const blob = new Blob(
+      [JSON.stringify(this.rttSessions, null, 2)],
+      {type: "application/json"}
+    );
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+
+    a.href = url;
+
+    a.download =
+      "H47E-NSPanel-RTT-" +
+      this.config.release + "-" +
+      new Date().toISOString().slice(0, 10) +
+      ".json";
+
+    a.click();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+}
+
+if (!customElements.get("h47e-nspanel-performance-v13")) {
+  customElements.define(
+    "h47e-nspanel-performance-v13",
+    H47ENSPPerformanceV13
+  );
+}
+
+// Module: 05-panels.js
+
+class H47ENSPPerformanceV14Panel extends H47ENSPPerformanceV13 {
+
+  build() {
+    super.build();
+
+    this.put(
+      "subtitle",
+      this.config.name +
+      " • Monitor 1.4 • Blueprint " +
+      this.config.release
+    );
+
+    this.updateTestButtons();
+  }
+
+  scriptId(kind) {
+    const id = kind === "pages"
+      ? this.config.page_test
+      : this.config.button_test;
+
+    if (id) {
+      return /^script\.[a-z0-9_]+$/.test(id)
+        ? id : undefined;
+    }
+
+    const name = kind === "pages"
+      ? this.config.page_test_name
+      : this.config.button_test_name;
+
+    if (!name) return undefined;
+
+    const matches = Object.values(
+      this._hass?.states || {}
+    ).filter(s =>
+      s.entity_id.startsWith("script.") &&
+      s.attributes.friendly_name === name
+    );
+
+    return matches.length === 1
+      ? matches[0].entity_id
+      : undefined;
+  }
+
+  updateTestButtons() {
+    super.updateTestButtons();
+
+    const rtt = this.$("rtt_start");
+
+    if (rtt && (
+      this.config.allow_rtt === false ||
+      !this.config.panel_service_prefix ||
+      !this.config.diagnostics?.page
+    )) {
+      rtt.disabled = true;
+    }
+
+    const available = kind => {
+      const id = this.scriptId(kind);
+      const state = this._hass?.states[id]?.state;
+      return state === "on" || state === "off";
+    };
+
+    for (const [id, kinds] of [
+      ["test_pages", ["pages"]],
+      ["test_buttons", ["buttons"]],
+      ["full_test", ["pages", "buttons"]]
+    ]) {
+      const el = this.$(id);
+
+      if (el) {
+        el.disabled =
+          el.disabled ||
+          !kinds.every(available);
+      }
+    }
+  }
+
+  async runRTT() {
+    const prefix = this.config.panel_service_prefix;
+    const services = this._hass?.services?.esphome || {};
+
+    if (
+      this.config.allow_rtt === false ||
+      !prefix ||
+      !this.config.panel_device_id ||
+      !this.config.diagnostics?.page
+    ) {
+      this.put("rtt_status",
+        "Сначала настрой панель в YAML");
+      return;
+    }
+
+    if (
+      !services[prefix + "_component_text_list"] ||
+      !services[prefix + "_component_val"]
+    ) {
+      this.put("rtt_status",
+        "Сервисы ESPHome недоступны");
+      return;
+    }
+
+    await super.runRTT();
+  }
+
+  async runTests(kinds) {
+    for (const kind of kinds) {
+      if (!this.scriptId(kind)) {
+        this.put(
+          "test_status",
+          "Для этой панели не настроен тест: " + kind
+        );
+        return;
+      }
+    }
+
+    await super.runTests(kinds);
+  }
+
+  renderRTT(session) {
+    super.renderRTT(session);
+
+    if (this.onRTTUpdate) {
+      this.onRTTUpdate();
+    }
+  }
+}
+
+
+class H47ENSPPerformanceV14 extends HTMLElement {
+
+  constructor() {
+    super();
+    this.attachShadow({mode: "open"});
+    this.profiles = [];
+    this.scanning = false;
+    this.scanned = false;
+  }
+
+  setConfig(config) {
+    if (!Array.isArray(config.panels) ||
+        !config.panels.length) {
+      throw new Error("Укажи хотя бы одну панель");
+    }
+
+    this.config = config;
+
+    this.profiles = config.panels.map(p => ({
+      refresh_seconds: 30,
+      trace_limit: 50,
+      release: config.release,
+      ...p
+    }));
+
+    const ids = new Set();
+    const automations = new Set();
+    const prefixes = new Set();
+
+    for (const p of this.profiles) {
+      if (
+        !p.name ||
+        !p.panel_device_id ||
+        !p.item_id ||
+        !p.automation ||
+        !p.diagnostics?.page ||
+        !/^[a-z0-9_]+$/.test(p.panel_service_prefix || "") ||
+        !/^\d+\.\d+\.\d+$/.test(p.release || "") ||
+        !Number.isFinite(Date.parse(p.since))
+      ) {
+        throw new Error(
+          "Неполная конфигурация панели: " +
+          (p.name || "NSPanel")
+        );
+      }
+
+      if (
+        ids.has(p.panel_device_id) ||
+        automations.has(String(p.item_id)) ||
+        prefixes.has(p.panel_service_prefix)
+      ) {
+        throw new Error("Повторная конфигурация NSPanel");
+      }
+
+      ids.add(p.panel_device_id);
+      automations.add(String(p.item_id));
+      prefixes.add(p.panel_service_prefix);
+    }
+
+    this.scanned = false;
+
+    this.build();
+
+    if (this._hass) this.discover();
+  }
+
+  set hass(hass) {
+    this._hass = hass;
+
+    if (this.child) {
+      this.child.hass = hass;
+    }
+
+    if (this.config && !this.scanned && !this.scanning) {
+      this.discover();
+    }
+  }
+
+  getCardSize() {
+    return 16;
+  }
+
+  $(id) {
+    return this.shadowRoot.getElementById(id);
+  }
+
+  put(id, value) {
+    const el = this.$(id);
+    if (el) el.textContent = value;
+  }
+
+  build() {
+    this.shadowRoot.innerHTML = `
+      <style>
+        ha-card {
+          padding: 18px;
+          max-width: 1440px;
+          margin: 0 auto 12px;
+        }
+
+        h2 {
+          margin: 0 0 12px;
+          font-size: 22px;
+        }
+
+        .muted {
+          color: var(--secondary-text-color);
+          font-size: 12px;
+          margin-top: 8px;
+        }
+
+        .controls {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 12px;
+          align-items: end;
+        }
+
+        .field {
+          flex: 1;
+          min-width: 130px;
+        }
+
+        label {
+          display: block;
+          margin-bottom: 6px;
+          color: var(--secondary-text-color);
+        }
+
+        select, button {
+          box-sizing: border-box;
+          padding: 12px;
+          border: 1px solid var(--divider-color);
+          border-radius: 10px;
+          background: var(--secondary-background-color);
+          color: var(--primary-text-color);
+          font: inherit;
+        }
+
+        select {
+          width: 100%;
+        }
+
+        button {
+          cursor: pointer;
+        }
+
+        button:disabled {
+          opacity: .5;
+          cursor: default;
+        }
+
+        table {
+          width: 100%;
+          margin-top: 14px;
+          border-collapse: collapse;
+          font-size: 13px;
+        }
+
+        td, th {
+          padding: 10px 6px;
+          border-bottom: 1px solid var(--divider-color);
+          text-align: right;
+        }
+
+        td:first-child, th:first-child {
+          text-align: left;
+        }
+
+        #scan_status {
+          overflow-wrap: anywhere;
+          white-space: pre-line;
+        }
+      </style>
+
+      <ha-card>
+        <h2>H47E NSPanel Monitor 1.4</h2>
+
+        <div class="controls">
+          <div class="field">
+            <label>Панель</label>
+            <select id="panel_select"></select>
+          </div>
+
+          <div class="field">
+            <label>Циклы RTT</label>
+
+            <select id="cycles">
+              <option value="3">3</option>
+              <option value="5">5</option>
+              <option value="10">10</option>
+              <option value="20">20</option>
+            </select>
+          </div>
+
+          <button id="discover">
+            Найти панели
+          </button>
+
+          <button id="compare_refresh">
+            Обновить сравнение
+          </button>
+        </div>
+
+        <div class="muted" id="scan_status">
+          Подготовка...
+        </div>
+
+        <div id="panel_comparison"></div>
+      </ha-card>
+
+      <div id="panel_container"></div>
+    `;
+
+    this.$("discover").onclick = () => this.discover();
+
+    this.$("compare_refresh").onclick = () =>
+      this.renderComparison();
+
+    this.$("panel_select").onchange = e =>
+      this.selectPanel(e.target.value);
+
+    this.$("cycles").onchange = e => {
+      if (this.child?.testRunning || this.child?.rttBusy) {
+        e.target.value = this.child.config.rtt_cycles;
+        this.put("scan_status", "Сначала заверши тест");
+        return;
+      }
+
+      if (this.child) {
+        this.child.config.rtt_cycles = Number(e.target.value);
+      }
+    };
+
+    this.fillSelect();
+
+    this.selectPanel(this.profiles[0].panel_device_id);
+  }
+
+  fillSelect() {
+    const select = this.$("panel_select");
+    const selected = this.selectedId;
+
+    select.replaceChildren();
+
+    for (const p of this.profiles) {
+      const option = document.createElement("option");
+
+      option.value = p.panel_device_id;
+      option.textContent = p.name;
+
+      select.append(option);
+    }
+
+    select.value = selected ||
+      this.profiles[0]?.panel_device_id || "";
+  }
+
+  selectPanel(id) {
+    const p = this.profiles.find(
+      row => row.panel_device_id === id
+    );
+
+    if (!p) return;
+
+    if (this.child?.testRunning ||
+        this.child?.rttBusy ||
+        this.child?.scriptsActive()) {
+
+      this.$("panel_select").value = this.selectedId;
+
+      this.put("scan_status", "Сначала заверши текущий тест");
+
+      return;
+    }
+
+    this.selectedId = id;
+
+    const child = document.createElement(
+      "h47e-nspanel-performance-v14-panel"
+    );
+
+    child.setConfig({
+      ...p,
+      rtt_cycles: Number(this.$("cycles").value)
+    });
+
+    child.onRTTUpdate = () => this.renderComparison();
+
+    this.child = child;
+
+    this.$("panel_container").replaceChildren(child);
+
+    if (this._hass) child.hass = this._hass;
+
+    this.renderComparison();
+  }
+
+  diagnosticEntities(entities, pageId) {
+    const find = (suffix, originalName) =>
+      entities.find(e =>
+        !e.disabled_by &&
+        (
+          e.entity_id.endsWith(suffix) ||
+          String(e.original_name || "").toLowerCase() ===
+            originalName.toLowerCase()
+        )
+      )?.entity_id || "sensor.h47e_not_available";
+
+    return {
+      heap: find("_free_heap", "Free Heap"),
+      block: find("_largest_free_block", "Largest Free Block"),
+      wifi: find("_wi_fi_rssi", "Wi-Fi RSSI"),
+      loop: find("_loop_time", "Loop Time"),
+      uptime: find("_uptime", "Uptime"),
+      firmware: find("_version_firmware", "Version Firmware"),
+      tft: find("_version_tft", "Version TFT"),
+      page: pageId
+    };
+  }
+
+  servicePrefix(device, pageId) {
+    const services = this._hass.services?.esphome || {};
+
+    const candidates = [
+      pageId.replace(/^sensor\./, "")
+        .replace(/_current_page$/, ""),
+      String(device.name || "")
+        .toLowerCase()
+        .replace(/[^a-z0-9_]+/g, "_")
+    ];
+
+    return candidates.find(prefix =>
+      services[prefix + "_component_text_list"] &&
+      services[prefix + "_component_val"]
+    );
+  }
+
+  discoverySince(itemId, release) {
+    const key =
+      "h47e-discovery-since-" + itemId + "-" + release;
+
+    const now = new Date().toISOString();
+
+    try {
+      const saved = localStorage.getItem(key);
+
+      if (saved && Number.isFinite(Date.parse(saved))) {
+        return saved;
+      }
+
+      localStorage.setItem(key, now);
+    } catch {}
+
+    return now;
+  }
+
+  async discover() {
+    if (!this._hass || !this.config || this.scanning) return;
+
+    if (this.child?.testRunning || this.child?.rttBusy ||
+        this.child?.scriptsActive()) {
+      this.put("scan_status", "Поиск доступен после теста");
+      return;
+    }
+
+    this.scanning = true;
+    this.scanned = true;
+
+    this.$("discover").disabled = true;
+
+    this.put("scan_status", "Чтение реестров Home Assistant...");
+
+    try {
+      const [devices, entities] = await Promise.all([
+        this._hass.callWS({
+          type: "config/device_registry/list"
+        }),
+        this._hass.callWS({
+          type: "config/entity_registry/list"
+        })
+      ]);
+
+      const configured = new Set(
+        this.profiles.map(p => p.panel_device_id)
+      );
+
+      const found = [];
+
+      for (const d of devices) {
+        if (configured.has(d.id)) continue;
+
+        const related = entities.filter(e =>
+          e.device_id === d.id &&
+          e.platform === "esphome" &&
+          !e.disabled_by
+        );
+
+        const page = related.find(e =>
+          e.entity_id.endsWith("_current_page") ||
+          String(e.original_name || "").toLowerCase() ===
+            "current page"
+        );
+
+        if (!page) continue;
+
+        const model = String(d.model || "");
+
+        if (!/nspanel|esp32dev|wall.display/i.test(model)) {
+          continue;
+        }
+
+        found.push({device: d, entities: related, page});
+      }
+
+      const automations = entities.filter(e =>
+        e.entity_id.startsWith("automation.") &&
+        !e.disabled_by
+      );
+
+      const bindings = new Map();
+
+      let failed = 0;
+
+      if (found.length) {
+        this.put(
+          "scan_status",
+          "Новых устройств: " + found.length +
+          " • Проверка автоматизаций..."
+        );
+
+        for (const e of automations) {
+          const id = this._hass.states[e.entity_id]
+            ?.attributes?.id || e.unique_id;
+
+          if (!id) continue;
+
+          try {
+            const cfg = await this._hass.callApi(
+              "GET",
+              "config/automation/config/" +
+              encodeURIComponent(id)
+            );
+
+            const bp = cfg.use_blueprint;
+
+            if (!bp ||
+                bp.path !== this.config.blueprint_path) {
+              continue;
+            }
+
+            const deviceId = bp.input?.nspanel_name;
+
+            if (typeof deviceId !== "string") continue;
+
+            if (!bindings.has(deviceId)) {
+              bindings.set(deviceId, []);
+            }
+
+            bindings.get(deviceId).push({
+              item_id: String(id),
+              automation: e.entity_id
+            });
+
+          } catch {
+            failed++;
+          }
+        }
+      }
+
+      let added = 0;
+      const skipped = [];
+
+      for (const item of found) {
+        const d = item.device;
+        const name = d.name_by_user || d.name || d.id;
+
+        const matches = bindings.get(d.id) || [];
+
+        const prefix = this.servicePrefix(
+          d, item.page.entity_id
+        );
+
+        if (matches.length !== 1 || !prefix) {
+          skipped.push(
+            name + ": требуется ручная настройка"
+          );
+          continue;
+        }
+
+        const binding = matches[0];
+
+        if (this.profiles.some(
+          p => p.item_id === binding.item_id
+        )) {
+          skipped.push(
+            name + ": повторный ID автоматизации"
+          );
+          continue;
+        }
+
+        const release = this.config.release;
+
+        this.profiles.push({
+          ...binding,
+          name,
+          release,
+          panel_device_id: d.id,
+          panel_service_prefix: prefix,
+          since: this.discoverySince(
+            binding.item_id, release
+          ),
+          refresh_seconds: 30,
+          trace_limit: 50,
+          allow_rtt: false,
+          diagnostics: this.diagnosticEntities(
+            item.entities, item.page.entity_id
+          )
+        });
+
+        added++;
+      }
+
+      this.fillSelect();
+      this.renderComparison();
+
+      this.put(
+        "scan_status",
+        "Панелей: " + this.profiles.length +
+        " • Добавлено: " + added +
+        " • Ошибок чтения конфигураций: " + failed +
+        (skipped.length ? "\n" + skipped.join("\n") : "")
+      );
+
+    } catch (error) {
+      this.put(
+        "scan_status",
+        "Поиск недоступен: " + error.message
+      );
+    } finally {
+      this.scanning = false;
+
+      this.$("discover").disabled = false;
+    }
+  }
+
+  renderComparison() {
+    const target = this.$("panel_comparison");
+
+    if (!target) return;
+
+    target.replaceChildren();
+
+    const table = document.createElement("table");
+
+    const addRow = (values, header = false) => {
+      const tr = document.createElement("tr");
+
+      for (const v of values) {
+        const cell = document.createElement(
+          header ? "th" : "td"
+        );
+
+        cell.textContent = v;
+        tr.append(cell);
+      }
+
+      table.append(tr);
+    };
+
+    addRow([
+      "Панель", "Blueprint", "Замеров",
+      "RTT сред.", "RTT макс."
+    ], true);
+
+    for (const p of this.profiles) {
+      let sessions = [];
+
+      try {
+        sessions = JSON.parse(
+          localStorage.getItem(
+            "h47e-performance-rtt-" + p.item_id
+          ) || "[]"
+        );
+      } catch {}
+
+      if (!Array.isArray(sessions)) sessions = [];
+
+      const session = sessions.filter(s =>
+        s.status === "finished" &&
+        s.version === p.release
+      ).at(-1);
+
+      const values = (session?.samples || [])
+        .filter(s =>
+          s.status === "ok" &&
+          Number.isFinite(s.rtt_ms)
+        ).map(s => s.rtt_ms);
+
+      const avg = values.length
+        ? values.reduce((a, b) => a + b, 0) /
+          values.length
+        : null;
+
+      addRow([
+        p.name,
+        p.release,
+        values.length,
+        avg === null ? "—" : avg.toFixed(1) + " мс",
+        values.length
+          ? Math.max(...values).toFixed(1) + " мс"
+          : "—"
+      ]);
+    }
+
+    target.append(table);
+
+    const note = document.createElement("div");
+
+    note.className = "muted";
+    note.textContent =
+      "Последний завершённый RTT-тест каждой панели";
+
+    target.append(note);
+  }
+}
+
+if (!customElements.get("h47e-nspanel-performance-v14-panel")) {
+  customElements.define(
+    "h47e-nspanel-performance-v14-panel",
+    H47ENSPPerformanceV14Panel
+  );
+}
+
+if (!customElements.get("h47e-nspanel-performance-v14")) {
+  customElements.define(
+    "h47e-nspanel-performance-v14",
+    H47ENSPPerformanceV14
+  );
+}
+
+// Module: 06-statistics.js
+
+class H47ENSPPerformanceV15Panel extends H47ENSPPerformanceV14Panel {
+
+  connectedCallback() {
+    super.connectedCallback();
+    h47eStartLocale(this);
+  }
+
+  disconnectedCallback() {
+    h47eStopLocale(this);
+    super.disconnectedCallback();
+  }
+
+
+  build() {
+    super.build();
+
+    this.sourceKey =
+      "h47e-performance-source-" + this.config.item_id;
+
+    let source = "archive";
+
+    try {
+      source = localStorage.getItem(this.sourceKey) ||
+        "archive";
+    } catch {}
+
+    this.statsSource = ["live", "archive", "rtt"]
+      .includes(source) ? source : "archive";
+
+    const section = document.createElement("div");
+
+    section.innerHTML = `
+      <div class="row" style="align-items:center">
+        <span>Источник статистики</span>
+
+        <select id="source_select"
+                style="padding:10px;
+                       border-radius:8px;
+                       background:var(--secondary-background-color);
+                       color:var(--primary-text-color)">
+          <option value="live">Текущие трассировки</option>
+          <option value="archive">Архив версии</option>
+          <option value="rtt">Последний RTT-тест</option>
+        </select>
+      </div>
+
+      <div class="muted" id="source_info"
+           style="padding-top:8px"></div>
+    `;
+
+    const card = this.shadowRoot.querySelector("ha-card");
+    card.insertBefore(section, card.querySelector(".grid"));
+
+    this.$("source_select").value = this.statsSource;
+
+    this.$("source_select").onchange = e => {
+      this.statsSource = e.target.value;
+
+      try {
+        localStorage.setItem(
+          this.sourceKey, this.statsSource
+        );
+      } catch {}
+
+      this.renderSelectedStats();
+    };
+
+    this.$("export").textContent =
+      "Экспорт текущих трассировок";
+
+    this.put(
+      "subtitle",
+      this.config.name +
+      " • Monitor 1.5 RC4 • Blueprint " +
+      this.config.release
+    );
+
+    this.renderSelectedStats();
+    h47eStartLocale(this);
+  }
+
+  latestRTT() {
+    return (this.rttSessions || []).filter(s =>
+      s.status === "finished" &&
+      s.version === this.config.release &&
+      Number.isFinite(Date.parse(s.started)) &&
+      Number.isFinite(Date.parse(s.finished))
+    ).sort((a, b) =>
+      Date.parse(a.finished) - Date.parse(b.finished)
+    ).at(-1);
+  }
+
+  statsRows(mode) {
+    const live = this.report || [];
+
+    const archive = (this.archiveRows || []).filter(
+      r => r.version === this.config.release
+    );
+
+    if (mode === "live") return live;
+
+    if (mode === "archive") return archive;
+
+    if (mode === "rtt") {
+      const session = this.latestRTT();
+
+      if (!session) return [];
+
+      const start = Date.parse(session.started);
+      const end = Date.parse(session.finished);
+
+      const map = new Map();
+
+      for (const row of [...archive, ...live]) {
+        const time = Date.parse(row.start);
+
+        if (
+          row.event === "page_changed" &&
+          time >= start &&
+          time <= end
+        ) {
+          map.set(row.run_id, row);
+        }
+      }
+
+      return [...map.values()].sort((a, b) =>
+        Date.parse(a.start) - Date.parse(b.start)
+      );
+    }
+
+    return live;
+  }
+
+  renderSelectedStats() {
+    if (!this.$("source_select")) return;
+
+    const rows = this.statsRows(this.statsSource);
+    const original = this.report;
+
+    // Change the display source without changing
+    // the live trace cache or importing data again.
+    try {
+      this.report = rows;
+
+      H47ENSPPerformance.prototype.renderStats.call(this);
+
+      H47ENSPPerformanceV11.prototype
+        .renderComparison.call(this);
+
+    } finally {
+      this.report = original;
+    }
+
+    const names = {
+      live: "Текущие трассировки",
+      archive: "Архив Blueprint " + this.config.release,
+      rtt: "Трассировки за время последнего RTT-теста"
+    };
+
+    let message =
+      names[this.statsSource] +
+      " • Записей: " + rows.length;
+
+    if (this.statsSource === "archive") {
+      message += " • Только значимые события";
+    }
+
+    if (this.statsSource === "rtt") {
+      const session = this.latestRTT();
+
+      message += session
+        ? " • " + new Date(session.started).toLocaleString()
+        : " • Нет завершённого теста";
+    }
+
+    this.put("source_info", message);
+  }
+
+  renderStats() {
+    super.renderStats();
+    this.renderSelectedStats();
+  }
+
+  async importArchive(file) {
+    await super.importArchive(file);
+    this.renderSelectedStats();
+  }
+
+  renderRTT(session) {
+    super.renderRTT(session);
+    this.renderSelectedStats();
+  }
+}
+
+
+class H47ENSPPerformanceV15 extends H47ENSPPerformanceV14 {
+
+  connectedCallback() {
+    h47eStartLocale(this);
+  }
+
+  disconnectedCallback() {
+    h47eStopLocale(this);
+  }
+
+
+  build() {
+    super.build();
+
+    const title = this.shadowRoot.querySelector("h2");
+
+    if (title) {
+      title.textContent = "H47E NSPanel Monitor 1.5 RC4";
+    }
+
+    h47eStartLocale(this);
+  }
+
+  selectPanel(id) {
+    const p = this.profiles.find(
+      row => row.panel_device_id === id
+    );
+
+    if (!p) return;
+
+    if (this.child?.testRunning ||
+        this.child?.rttBusy ||
+        this.child?.scriptsActive()) {
+
+      this.$("panel_select").value = this.selectedId;
+
+      this.put("scan_status", "Сначала заверши тест");
+      return;
+    }
+
+    this.selectedId = id;
+
+    const child = document.createElement(
+      "h47e-nspanel-performance-v15-panel"
+    );
+
+    child.setConfig({
+      ...p,
+      language: p.language || this.config.language || "ru",
+      rtt_cycles: Number(this.$("cycles").value)
+    });
+
+    child.onRTTUpdate = () => this.renderComparison();
+
+    this.child = child;
+
+    this.$("panel_container").replaceChildren(child);
+
+    if (this._hass) child.hass = this._hass;
+
+    this.renderComparison();
+  }
+}
+
+
+if (!customElements.get("h47e-nspanel-performance-v15-panel")) {
+  customElements.define(
+    "h47e-nspanel-performance-v15-panel",
+    H47ENSPPerformanceV15Panel
+  );
+}
+
+if (!customElements.get("h47e-nspanel-performance-v15")) {
+  customElements.define(
+    "h47e-nspanel-performance-v15",
+    H47ENSPPerformanceV15
+  );
+}
