@@ -122,6 +122,7 @@ class NSPanelPerformanceV12 extends NSPanelPerformanceV11 {
       entity: text(r.entity),
       duration_ms: r.duration_ms,
       api_calls: number(r.api_calls),
+      ...nspApiArchiveFields(r),
       delay_ms: number(r.delay_ms),
       status: text(r.status),
       last_step: text(
@@ -182,7 +183,20 @@ class NSPanelPerformanceV12 extends NSPanelPerformanceV11 {
     let added = 0;
 
     for (const row of rows) {
-      if (!row || map.has(row.run_id)) continue;
+      if (!row) continue;
+
+      const previous = map.get(row.run_id);
+
+      if (previous) {
+        if (previous.api_count_schema !== 1 &&
+            row.api_count_schema === 1 &&
+            previous.version === row.version &&
+            previous.start === row.start &&
+            previous.api_calls === row.api_calls) {
+          map.set(row.run_id, row);
+        }
+        continue;
+      }
 
       map.set(row.run_id, row);
       added++;
@@ -378,9 +392,8 @@ class NSPanelPerformanceV12 extends NSPanelPerformanceV11 {
       (sum, r) => sum + r.errors, 0
     );
 
-    const calls = data.reduce(
-      (sum, r) => sum + r.api_calls, 0
-    );
+    const api = nspApiTotals(data);
+    const calls = api.label;
 
     const summary = this.$("archive_summary");
 
@@ -390,6 +403,8 @@ class NSPanelPerformanceV12 extends NSPanelPerformanceV11 {
       (boot ? (boot.duration_ms / 1000).toFixed(2) + " с" : "—") +
       " • Дубли: " + duplicates +
       " • API: " + calls +
+      " • В трассировках: " + api.observed +
+      " • Восстановлено: " + api.inferred +
       " • Ошибки: " + errors;
 
     summary.style.padding = "12px 0";

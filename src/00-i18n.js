@@ -5,6 +5,11 @@ const NSP_I18N = Object.fromEntries(`
 Погода|Weather
 Устройства 4|Devices 4
 Вызовы ESPHome|ESPHome calls
+В трассировках|In traces
+Восстановлено|Inferred
+Старых записей|Legacy records
+Возможные пропуски|Possibly truncated traces
+Вызовов в трассировке|Calls in trace
 Отсечено дублей|Duplicates filtered
 Ошибки|Errors
 Трассировки|Traces

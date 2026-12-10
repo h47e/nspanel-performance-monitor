@@ -803,3 +803,163 @@ assert.equal(
 console.log("PASS multi-device editor");
 
 console.log("\nRC4 DEVICE SELECTION TESTS PASSED");
+
+// TRACE ACCOUNTING TESTS
+
+{
+  const parser = registry.get(
+    "nspanel-performance"
+  ).prototype;
+
+  const service = (name, data = {}) => ({
+    result: {
+      params: {
+        domain: "esphome",
+        service: "test_" + name,
+        service_data: data
+      }
+    }
+  });
+
+  const fixture = ({
+    legacy = 20,
+    batch = 0,
+    expected = 72,
+    error = false,
+    end = true,
+    status = "finished"
+  } = {}) => {
+    const trace = {
+      other: Array.from(
+        {length: 84},
+        () => service("component_val")
+      ),
+      subscriptions: Array.from(
+        {length: legacy},
+        () => service("api_subscribe", {
+          push_id: "test-push"
+        })
+      ),
+      batches: Array.from(
+        {length: batch},
+        () => service("api_subscribe_batch", {
+          push_id: "test-push",
+          binding_text: Array(64).fill("")
+        })
+      )
+    };
+
+    if (end) {
+      trace.end = [
+        service("api_subscribe_end", {
+          push_id: "test-push",
+          count: expected
+        })
+      ];
+    }
+
+    if (error) {
+      trace.failure = [{error: "test error"}];
+    }
+
+    return {
+      run_id: "accounting-test",
+      timestamp: {
+        start: "2026-12-10T16:30:00Z",
+        finish: "2026-12-10T16:30:02Z"
+      },
+      script_execution: status,
+      trace
+    };
+  };
+
+  const parse = options =>
+    parser.parseTrace.call({}, fixture(options));
+
+  const legacy = parse();
+
+  assert.equal(legacy.api_calls, 105);
+  assert.equal(legacy.api_calls_inferred, 52);
+  assert.equal(legacy.api_calls_estimated, 157);
+  console.log("PASS legacy: 105 + 52 = 157");
+
+  const batch = parse({legacy: 0, batch: 9});
+
+  assert.equal(batch.api_calls, 94);
+  assert.equal(batch.api_calls_inferred, 0);
+  assert.equal(batch.api_calls_estimated, 94);
+  console.log("PASS batch: 94, no correction");
+
+  assert.equal(
+    parse({expected: 20}).api_calls_inferred, 0
+  );
+
+  assert.equal(
+    parse({legacy: 19}).api_calls_inferred, 0
+  );
+
+  assert.equal(
+    parse({error: true}).api_calls_inferred, 0
+  );
+
+  assert.equal(
+    parse({status: "error"}).api_calls_inferred, 0
+  );
+
+  assert.equal(
+    parse({end: false}).api_calls_inferred, 0
+  );
+
+  assert.equal(
+    parse({batch: 1}).api_calls_inferred, 0
+  );
+
+  assert.equal(
+    parse({expected: null}).api_calls_inferred, 0
+  );
+
+  assert.equal(
+    parse({expected: "invalid"}).api_calls_inferred, 0
+  );
+
+  const mismatched = fixture();
+
+  mismatched.trace.end[0]
+    .result.params.service_data.push_id = "another-push";
+
+  assert.equal(
+    parser.parseTrace.call({}, mismatched)
+      .api_calls_inferred, 0
+  );
+
+  console.log("PASS unsafe corrections rejected");
+
+  const archiveProto = registry.get(
+    "nspanel-performance-v12"
+  ).prototype;
+
+  const normalize = row =>
+    archiveProto.normalizeArchiveRow.call(
+      archiveProto,
+      {...row, event: "boot"},
+      "9.2.5"
+    );
+
+  const archived = normalize(legacy);
+
+  assert.equal(archived.api_calls, 105);
+  assert.equal(archived.api_calls_inferred, 52);
+  assert.equal(archived.api_calls_estimated, 157);
+
+  const old = normalize({
+    ...legacy,
+    api_count_schema: undefined
+  });
+
+  assert.equal(old.api_calls, 105);
+  assert.equal(old.api_calls_inferred, 0);
+  assert.equal(old.api_count_schema, 0);
+
+  console.log("PASS archive compatibility");
+  console.log("ALL TRACE ACCOUNTING TESTS PASSED");
+}

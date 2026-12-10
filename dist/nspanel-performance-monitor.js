@@ -1,4 +1,4 @@
-// NSPanel Performance Monitor 1.7.0
+// NSPanel Performance Monitor 1.7.1 RC1
 // Generated file. Edit src/ instead.
 
 // Module: 00-i18n.js
@@ -10,6 +10,11 @@ const NSP_I18N = Object.fromEntries(`
 Погода|Weather
 Устройства 4|Devices 4
 Вызовы ESPHome|ESPHome calls
+В трассировках|In traces
+Восстановлено|Inferred
+Старых записей|Legacy records
+Возможные пропуски|Possibly truncated traces
+Вызовов в трассировке|Calls in trace
 Отсечено дублей|Duplicates filtered
 Ошибки|Errors
 Трассировки|Traces
@@ -347,6 +352,133 @@ function nspStorageKey(key) {
 
 // Module: 01-core.js
 
+// Trace accounting: observed calls and conservative estimates.
+function nspCountApiCalls(trace, calls, errors) {
+  const nodes = Object.values(trace.trace || {})
+    .filter(Array.isArray);
+
+  const limited = nodes.some(node => node.length >= 20);
+
+  const params = step => step.result?.params || {};
+  const data = step => params(step).service_data || {};
+  const service = step => String(params(step).service || "");
+
+  let inferred = 0;
+
+  if (trace.script_execution === "finished" &&
+      trace.timestamp?.finish && !errors && !trace.error) {
+
+    const endings = calls.filter(step =>
+      service(step).endsWith("_api_subscribe_end")
+    );
+
+    for (const end of endings) {
+      const prefix = service(end).slice(
+        0, -"_api_subscribe_end".length
+      );
+
+      const pushId = data(end).push_id;
+      const rawCount = data(end).count;
+
+      if (typeof pushId !== "string" || !pushId) continue;
+
+      if (typeof rawCount !== "number" &&
+          !(typeof rawCount === "string" &&
+            /^\d+$/.test(rawCount))) continue;
+
+      const expected = Number(rawCount);
+
+      if (!Number.isSafeInteger(expected) ||
+          expected <= 20 || expected > 65535) continue;
+
+      const samePush = step =>
+        data(step).push_id === pushId;
+
+      const matchingEnds = endings.filter(step =>
+        service(step) === service(end) && samePush(step)
+      );
+
+      if (matchingEnds.length !== 1) continue;
+
+      const legacy = calls.filter(step =>
+        service(step) === prefix + "_api_subscribe" &&
+        samePush(step)
+      );
+
+      const batch = calls.filter(step =>
+        service(step) === prefix + "_api_subscribe_batch" &&
+        samePush(step)
+      );
+
+      // Do not guess missing calls without evidence
+      // of a saturated legacy trace node.
+      if (batch.length || legacy.length !== 20) continue;
+
+      const saturated = nodes.some(node =>
+        node.length === 20 &&
+        node.every(step => legacy.includes(step))
+      );
+
+      if (saturated) inferred += expected - legacy.length;
+    }
+  }
+
+  return {
+    api_count_schema: 1,
+    api_calls_inferred: inferred,
+    api_calls_estimated: calls.length + inferred,
+    api_trace_limited: limited
+  };
+}
+
+function nspApiArchiveFields(row) {
+  const current = row.api_count_schema === 1;
+
+  const inferred = current &&
+    Number.isSafeInteger(row.api_calls_inferred) &&
+    row.api_calls_inferred >= 0
+      ? row.api_calls_inferred : 0;
+
+  const observed = Number.isFinite(row.api_calls)
+    ? Math.max(0, row.api_calls) : 0;
+
+  return {
+    api_count_schema: current ? 1 : 0,
+    api_calls_inferred: inferred,
+    api_calls_estimated: observed + inferred,
+    api_trace_limited: !current ||
+      row.api_trace_limited !== false
+  };
+}
+
+function nspApiTotals(rows) {
+  let observed = 0;
+  let inferred = 0;
+  let old = 0;
+  let limited = 0;
+
+  for (const row of rows) {
+    const fields = nspApiArchiveFields(row);
+
+    observed += Number.isFinite(row.api_calls)
+      ? Math.max(0, row.api_calls) : 0;
+
+    inferred += fields.api_calls_inferred;
+
+    if (!fields.api_count_schema) old++;
+    else if (fields.api_trace_limited) limited++;
+  }
+
+  const total = observed + inferred;
+
+  return {
+    observed, inferred, total, old, limited,
+    label: inferred
+      ? "≈" + total
+      : old || limited ? "≥" + total : String(total)
+  };
+}
+
 class NSPanelPerformance extends HTMLElement {
   constructor() {
     super();
@@ -644,6 +776,7 @@ class NSPanelPerformance extends HTMLElement {
           Date.parse(t.timestamp.start)
         : null,
       api_calls: calls.length,
+      ...nspCountApiCalls(t, calls, errors),
       delay_ms: steps.reduce(
         (sum, s) => sum +
           (typeof s.result?.delay === "number"
@@ -794,9 +927,7 @@ class NSPanelPerformance extends HTMLElement {
 
     this.put("traces", rows.length);
 
-    this.put("calls", rows.reduce(
-      (s, r) => s + r.api_calls, 0
-    ));
+    this.put("calls", nspApiTotals(rows).label);
 
     this.put("errors", rows.reduce(
       (s, r) => s + r.errors, 0
@@ -844,7 +975,7 @@ class NSPanelPerformance extends HTMLElement {
         }%"></div>
       </div>
       <div class="muted">
-        Замеров: ${g.count} • Вызовов: ${
+        Замеров: ${g.count} • Вызовов в трассировке: ${
           g.calls === null ? "—" : g.calls.toFixed(1)
         }
       </div>
@@ -1703,6 +1834,7 @@ class NSPanelPerformanceV12 extends NSPanelPerformanceV11 {
       entity: text(r.entity),
       duration_ms: r.duration_ms,
       api_calls: number(r.api_calls),
+      ...nspApiArchiveFields(r),
       delay_ms: number(r.delay_ms),
       status: text(r.status),
       last_step: text(
@@ -1763,7 +1895,20 @@ class NSPanelPerformanceV12 extends NSPanelPerformanceV11 {
     let added = 0;
 
     for (const row of rows) {
-      if (!row || map.has(row.run_id)) continue;
+      if (!row) continue;
+
+      const previous = map.get(row.run_id);
+
+      if (previous) {
+        if (previous.api_count_schema !== 1 &&
+            row.api_count_schema === 1 &&
+            previous.version === row.version &&
+            previous.start === row.start &&
+            previous.api_calls === row.api_calls) {
+          map.set(row.run_id, row);
+        }
+        continue;
+      }
 
       map.set(row.run_id, row);
       added++;
@@ -1959,9 +2104,8 @@ class NSPanelPerformanceV12 extends NSPanelPerformanceV11 {
       (sum, r) => sum + r.errors, 0
     );
 
-    const calls = data.reduce(
-      (sum, r) => sum + r.api_calls, 0
-    );
+    const api = nspApiTotals(data);
+    const calls = api.label;
 
     const summary = this.$("archive_summary");
 
@@ -1971,6 +2115,8 @@ class NSPanelPerformanceV12 extends NSPanelPerformanceV11 {
       (boot ? (boot.duration_ms / 1000).toFixed(2) + " с" : "—") +
       " • Дубли: " + duplicates +
       " • API: " + calls +
+      " • В трассировках: " + api.observed +
+      " • Восстановлено: " + api.inferred +
       " • Ошибки: " + errors;
 
     summary.style.padding = "12px 0";
@@ -3711,7 +3857,7 @@ class NSPanelPerformanceV15Panel extends NSPanelPerformanceV14Panel {
     this.put(
       "subtitle",
       this.config.name +
-      " • Monitor 1.7.0 • Blueprint " +
+      " • Monitor 1.7.1 RC1 • Blueprint " +
       this.config.release
     );
 
@@ -3811,6 +3957,21 @@ class NSPanelPerformanceV15Panel extends NSPanelPerformanceV14Panel {
       message += session
         ? " • " + new Date(session.started).toLocaleString()
         : " • Нет завершённого теста";
+    }
+
+    const api = nspApiTotals(rows);
+
+    message +=
+      " • В трассировках: " + api.observed +
+      " • Восстановлено: " + api.inferred;
+
+    if (api.old) {
+      message += " • Старых записей: " + api.old;
+    }
+
+    if (api.limited) {
+      message +=
+        " • Возможные пропуски: " + api.limited;
     }
 
     this.put("source_info", message);
@@ -3920,7 +4081,7 @@ class NSPanelPerformanceV15 extends NSPanelPerformanceV14 {
     const title = this.shadowRoot.querySelector("h2");
 
     if (title) {
-      title.textContent = "NSPanel Performance Monitor 1.7.0";
+      title.textContent = "NSPanel Performance Monitor 1.7.1 RC1";
     }
 
     nspStartLocale(this);

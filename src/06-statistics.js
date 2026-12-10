@@ -71,7 +71,7 @@ class NSPanelPerformanceV15Panel extends NSPanelPerformanceV14Panel {
     this.put(
       "subtitle",
       this.config.name +
-      " • Monitor 1.7.0 • Blueprint " +
+      " • Monitor 1.7.1 RC1 • Blueprint " +
       this.config.release
     );
 
@@ -171,6 +171,21 @@ class NSPanelPerformanceV15Panel extends NSPanelPerformanceV14Panel {
       message += session
         ? " • " + new Date(session.started).toLocaleString()
         : " • Нет завершённого теста";
+    }
+
+    const api = nspApiTotals(rows);
+
+    message +=
+      " • В трассировках: " + api.observed +
+      " • Восстановлено: " + api.inferred;
+
+    if (api.old) {
+      message += " • Старых записей: " + api.old;
+    }
+
+    if (api.limited) {
+      message +=
+        " • Возможные пропуски: " + api.limited;
     }
 
     this.put("source_info", message);
@@ -280,7 +295,7 @@ class NSPanelPerformanceV15 extends NSPanelPerformanceV14 {
     const title = this.shadowRoot.querySelector("h2");
 
     if (title) {
-      title.textContent = "NSPanel Performance Monitor 1.7.0";
+      title.textContent = "NSPanel Performance Monitor 1.7.1 RC1";
     }
 
     nspStartLocale(this);

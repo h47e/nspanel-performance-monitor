@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.7.1-rc.1
+
+- Correct subscription counts in truncated traces.
+- Separate observed and inferred ESPHome calls.
+- Mark incomplete trace statistics.
+- Preserve existing browser archives.
+- Upgrade matching archived traces when possible.
+- Add trace accounting regression tests.
+
+Known limitations:
+
+- Inferred call counts are estimates.
+- Other truncated actions may remain unaccounted for.
+- Older archives may contain incomplete statistics.
+
 ## 1.7.0
 
 - Automatic NSPanel discovery.
