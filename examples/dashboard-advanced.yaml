@@ -1,3 +1,7 @@
+# Advanced manual example. Automatic discovery is recommended for most users.
+# Replace every sample identifier, Blueprint version, path and since timestamp.
+# 'since' is the UTC start of the measurement period. Use the actual installed version.
+# Do not configure duplicate device IDs, trace IDs or ESPHome prefixes.
 title: NSPanel Performance
 views:
   - title: NSPanel
@@ -8,7 +12,7 @@ views:
       - type: custom:nspanel-performance-monitor
 
         language: auto
-        release: "1.0.0"
+        release: "9.2.3"
 
         blueprint_path: example/nspanel_easy_blueprint.yaml
 
@@ -17,7 +21,7 @@ views:
             automation: automation.example_nspanel
             item_id: "YOUR_AUTOMATION_ID"
 
-            release: "1.0.0"
+            release: "9.2.3"
             since: "2026-01-01T00:00:00Z"
 
             panel_device_id: "YOUR_DEVICE_ID"
@@ -28,7 +32,7 @@ views:
 
             allow_rtt: false
 
-            # Optional test scripts:
+            # Optional external test scripts (indicator tests can toggle real lights):
             # page_test: script.example_page_test
             # button_test: script.example_button_test
 

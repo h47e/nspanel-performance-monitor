@@ -1,3 +1,5 @@
+# Complete dashboard configuration (not an individual card).
+# All compatible panels are discovered automatically.
 title: NSPanel Performance
 views:
   - title: NSPanel

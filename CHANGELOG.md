@@ -19,7 +19,7 @@ Known limitations:
 - Indicator tests require an external script.
 - Multiple physical panels require further testing.
 - Blueprint versions without metadata require manual input.
-- Clean Marketplace installation of 1.7.0 is pending validation.
+- Marketplace installation verified on Home Assistant 2026.12 with one physical panel. Upgrades from the former repository name may require reinstalling the Marketplace entry and refreshing the browser cache.
 
 
 ## 1.6.1
