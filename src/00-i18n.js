@@ -151,6 +151,11 @@ RTT макс.|Max RTT
 Тест будет переключать освещение. Запустить?|The test will toggle lighting. Continue?
 Полный тест переключает страницы панели и освещение. Продолжить?|The full test switches panel pages and lighting. Continue?
 Панель будет переключать страницы. Во время теста не пользуйся экраном.|The panel will switch pages. Do not use the screen during the test.
+версия Blueprint не определена|Blueprint version not detected
+Ожидание поиска панелей|Waiting for panel discovery
+Сохрани карточку для поиска панелей|Save the card to discover panels
+Результаты в разделе RTT|Results in the RTT section
+Совместимые панели не найдены|No compatible panels found
 мс|ms
 КиБ|KiB
 мин.|min
@@ -160,12 +165,13 @@ RTT макс.|Max RTT
 
 
 function nspLanguage(host) {
-  const configured = host.config?.language || "ru";
+  const configured = host.config?.language || "auto";
 
   if (configured === "auto") {
     const browserLanguage =
-      typeof navigator !== "undefined"
-        ? navigator.language : "en";
+      host._hass?.language ||
+      (typeof navigator !== "undefined"
+        ? navigator.language : "en");
 
     return /^ru\b/i.test(browserLanguage)
       ? "ru" : "en";

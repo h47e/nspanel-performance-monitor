@@ -364,3 +364,442 @@ assert(
 console.log("PASS legacy card compatibility");
 
 console.log("\nNAMING AND MIGRATION TESTS PASSED");
+
+const autoConfigHost = {
+  build() {}
+};
+
+wrapper.setConfig.call(autoConfigHost, {
+  release: "9.2.3",
+  language: "ru"
+});
+
+assert.equal(autoConfigHost.profiles.length, 0);
+
+console.log("PASS configuration without panel profiles");
+
+for (const path of [
+  "h47e/nspanel_easy_blueprint.yaml",
+  "nspanel/nspanel_easy_blueprint.yaml",
+  "example/nspanel_easy_blueprint.yaml"
+]) {
+  assert.equal(
+    wrapper.matchesBlueprint.call(
+      {config: {}}, {path}
+    ),
+    true
+  );
+}
+
+assert.equal(
+  wrapper.matchesBlueprint.call(
+    {config: {}},
+    {path: "other/unknown_blueprint.yaml"}
+  ),
+  false
+);
+
+console.log("PASS Blueprint path independence");
+
+const autoCard = registry.get(
+  "nspanel-performance-monitor"
+);
+
+assert.equal(
+  typeof autoCard.getStubConfig,
+  "function"
+);
+
+assert.equal(
+  typeof autoCard.getConfigForm,
+  "function"
+);
+
+console.log("PASS visual card editor");
+
+const configReads = [];
+
+const autoHost = Object.assign(
+  Object.create(wrapper),
+  {
+    config: {
+      release: "9.2.3",
+      language: "ru"
+    },
+
+    profiles: [],
+    scanning: false,
+    scanned: false,
+
+    _hass: {
+      states: {
+        "automation.example": {
+          attributes: {id: "auto-test-001"}
+        }
+      },
+
+      services: {
+        esphome: {
+          example_component_text_list: {},
+          example_component_val: {}
+        }
+      },
+
+      callWS: async message => {
+        if (message.type === "blueprint/list") {
+          return {
+            "example/nspanel_easy_blueprint.yaml": {
+              name: "NSPanel Easy (9.2.3)"
+            },
+            "unused/nspanel_easy_blueprint.yaml": {
+              name: "NSPanel Easy (9.2.2)"
+            }
+          };
+        }
+
+        if (message.type === "search/related") {
+          return {
+            automation:
+              message.item_id.startsWith("example/")
+                ? ["automation.example"]
+                : []
+          };
+        }
+
+        if (message.type === "config/area_registry/list") {
+          return [{
+            area_id: "hall-test",
+            name: "Hall"
+          }];
+        }
+        if (message.type === "config/device_registry/list") {
+          return [{
+            id: "device-test",
+            name: "example",
+            model: "NSPanel",
+            area_id: "hall-test"
+          }];
+        }
+
+        return [
+          {
+            device_id: "device-test",
+            platform: "esphome",
+            entity_id: "sensor.example_current_page"
+          },
+          {
+            entity_id: "automation.example",
+            unique_id: "auto-test-001"
+          },
+          {
+            entity_id: "automation.unrelated",
+            unique_id: "unrelated-001"
+          }
+        ];
+      },
+
+      callApi: async (method, path) => {
+        configReads.push(path);
+
+        assert.equal(
+          path,
+          "config/automation/config/auto-test-001"
+        );
+
+        return {
+          use_blueprint: {
+            path: "example/nspanel_easy_blueprint.yaml",
+            input: {nspanel_name: "device-test"}
+          }
+        };
+      }
+    },
+
+    $: () => ({}),
+    put() {},
+    fillSelect() {},
+    renderComparison() {},
+
+    selectPanel(id) {
+      this.selectedId = id;
+    }
+  }
+);
+
+(async () => {
+  await autoHost.discover();
+
+  assert.equal(autoHost.profiles.length, 1);
+
+  const p = autoHost.profiles[0];
+
+  assert.equal(p.item_id, "auto-test-001");
+  assert.equal(p.panel_device_id, "device-test");
+  assert.equal(p.panel_service_prefix, "example");
+  assert.equal(p.diagnostics.page, "sensor.example_current_page");
+  assert.equal(p.allow_rtt, true);
+  assert.equal(autoHost.selectedId, "device-test");
+
+  console.log("PASS automatic panel discovery");
+  console.log("PASS correct automation binding");
+  console.log("PASS automatic diagnostic mapping");
+  console.log("PASS RTT available for discovered panel");
+  autoHost.profiles = [];
+  autoHost.config = {
+    ...autoHost.config,
+    device_ids: ["other-device"]
+  };
+
+  await autoHost.discover();
+
+  assert.equal(autoHost.profiles.length, 0);
+  console.log("PASS unselected device excluded");
+
+  autoHost.config.device_ids = ["device-test"];
+
+  await autoHost.discover();
+
+  assert.equal(autoHost.profiles.length, 1);
+  assert.equal(
+    autoHost.profiles[0].panel_device_id,
+    "device-test"
+  );
+
+  console.log("PASS selected device discovered");
+
+  assert(configReads.length > 0);
+
+  assert(configReads.every(path =>
+    path === "config/automation/config/auto-test-001"
+  ));
+
+  console.log("PASS unrelated automations not requested");
+
+  assert.equal(autoHost.profiles[0].name, "Hall");
+
+  console.log("PASS automatic area name");
+
+  autoHost.profiles = [];
+  delete autoHost.config.release;
+
+  await autoHost.discover();
+
+  assert.equal(autoHost.profiles.length, 1);
+  assert.equal(autoHost.profiles[0].release, "9.2.3");
+
+  console.log("PASS actual Blueprint version resolved");
+  console.log("PASS unused Blueprint ignored");
+
+  console.log("RC5 DISCOVERY TESTS PASSED");
+
+  console.log("\\nAUTO SETUP TESTS PASSED");
+})().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});
+
+const blueprintMetadata = {
+  "example/nspanel_easy_blueprint.yaml": {
+    name: "NSPanel Easy (9.2.3)"
+  },
+
+  "another/nspanel_easy_blueprint.yaml": {
+    metadata: {
+      name: "NSPanel Easy (9.2.4)"
+    }
+  },
+
+  "unknown/nspanel_easy_blueprint.yaml": {
+    name: "NSPanel Easy"
+  }
+};
+
+const resolveVersion = (path, config = {}) =>
+  wrapper.resolveBlueprintVersion.call(
+    {config},
+    path,
+    blueprintMetadata
+  );
+
+assert.equal(
+  resolveVersion("example/nspanel_easy_blueprint.yaml"),
+  "9.2.3"
+);
+
+console.log("PASS automatic Blueprint version");
+
+
+assert.equal(
+  resolveVersion("another/nspanel_easy_blueprint.yaml"),
+  "9.2.4"
+);
+
+console.log("PASS independent panel versions");
+
+
+assert.equal(
+  resolveVersion(
+    "example/nspanel_easy_blueprint.yaml",
+    {release: "9.2.5"}
+  ),
+  "9.2.5"
+);
+
+console.log("PASS manual version override");
+
+
+assert.equal(
+  resolveVersion("unknown/nspanel_easy_blueprint.yaml"),
+  null
+);
+
+console.log("PASS unknown version rejected");
+
+
+assert.equal(
+  resolveVersion("missing/blueprint.yaml"),
+  null
+);
+
+console.log("PASS missing metadata rejected");
+
+
+assert.equal(
+  context.nspLanguage({
+    config: {},
+    _hass: {language: "ru"}
+  }),
+  "ru"
+);
+
+assert.equal(
+  context.nspLanguage({
+    config: {},
+    _hass: {language: "en"}
+  }),
+  "en"
+);
+
+console.log("PASS Home Assistant language");
+
+console.log("\nRC2 VERSION DETECTION TESTS PASSED");
+
+const builtinHost = {
+  config: {
+    panel_device_id: "device-test",
+    panel_service_prefix: "example",
+    diagnostics: {
+      page: "sensor.example_current_page"
+    }
+  },
+
+  _hass: {
+    services: {
+      esphome: {
+        example_component_text_list: {},
+        example_component_val: {}
+      }
+    },
+    states: {
+      "sensor.example_current_page": {
+        state: "home_simple"
+      }
+    }
+  }
+};
+
+const builtinAvailable = () =>
+  panel.builtinPagesAvailable.call(builtinHost);
+
+assert.equal(builtinAvailable(), true);
+
+console.log("PASS built-in page test without script");
+
+builtinHost.config.allow_rtt = false;
+
+assert.equal(builtinAvailable(), false);
+
+console.log("PASS explicit RTT disable");
+
+builtinHost.config.allow_rtt = true;
+builtinHost.config.page_test = "script.example";
+
+assert.equal(builtinAvailable(), false);
+
+console.log("PASS external script compatibility");
+
+delete builtinHost.config.page_test;
+
+builtinHost._hass.states[
+  "sensor.example_current_page"
+].state = "unavailable";
+
+assert.equal(builtinAvailable(), false);
+
+console.log("PASS unavailable panel rejected");
+
+builtinHost._hass.states[
+  "sensor.example_current_page"
+].state = "home_simple";
+
+delete builtinHost._hass.services.esphome
+  .example_component_val;
+
+assert.equal(builtinAvailable(), false);
+
+console.log("PASS missing ESPHome service rejected");
+
+console.log("\nRC3 BUILT-IN TESTS PASSED");
+
+
+const matchesDevice = (config, id) =>
+  wrapper.matchesSelectedDevice.call({config}, id);
+
+assert.equal(matchesDevice({}, "panel-a"), true);
+
+assert.equal(
+  matchesDevice({device_ids: []}, "panel-a"),
+  true
+);
+
+assert.equal(
+  matchesDevice(
+    {device_ids: ["panel-a", "panel-b"]},
+    "panel-b"
+  ),
+  true
+);
+
+assert.equal(
+  matchesDevice(
+    {device_ids: ["panel-a"]},
+    "panel-b"
+  ),
+  false
+);
+
+console.log("PASS optional device filter");
+
+assert.throws(() =>
+  wrapper.setConfig.call(
+    {build() {}},
+    {device_ids: "invalid"}
+  )
+);
+
+console.log("PASS invalid device filter rejected");
+
+const deviceField = registry.get(
+  "nspanel-performance-monitor"
+).getConfigForm().schema.find(
+  field => field.name === "device_ids"
+);
+
+assert.equal(
+  deviceField.selector.device.multiple,
+  true
+);
+
+console.log("PASS multi-device editor");
+
+console.log("\nRC4 DEVICE SELECTION TESTS PASSED");

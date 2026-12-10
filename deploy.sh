@@ -3,38 +3,52 @@ set -euo pipefail
 
 cd "$(dirname "$0")"
 
-echo "[1/5] Building"
+FILE="dist/nspanel-performance-monitor.js"
+TARGET="/config/www/nspanel-performance/nspanel-performance-monitor.js"
+
+echo "[1/7] Building"
 python3 build.py
 
-echo "[2/5] Running tests"
+echo "[2/7] Running tests"
 node tests/monitor.test.cjs
 
-FILE="dist/nspanel-performance-monitor.js"
-NAME="$(basename "$FILE")"
-TARGET="/config/www/nspanel-performance/$NAME"
+SHA="$(sha256sum "$FILE" | cut -d' ' -f1)"
 
-SHA="$(sha256sum "$FILE" | awk '{print $1}')"
+echo "[3/7] Checking Home Assistant resources"
+/usr/bin/python3 update-resource.py --check
 
-echo "[3/5] Uploading"
+echo "[4/7] Uploading"
 
 ssh hass "mkdir -p /config/www/nspanel-performance"
+ssh hass "cat > '$TARGET.tmp'" < "$FILE"
 
-ssh hass "cat > '${TARGET}.tmp'" < "$FILE"
-
-echo "[4/5] Verifying"
+echo "[5/7] Verifying"
 
 ssh hass "
   set -e
-  echo '$SHA  ${TARGET}.tmp' | sha256sum -c -
+
+  echo '$SHA  $TARGET.tmp' | sha256sum -c -
 
   if [ -f '$TARGET' ]; then
-    cp '$TARGET' '${TARGET}.bak'
+    if ! cmp -s '$TARGET' '$TARGET.tmp'; then
+      cp '$TARGET' '$TARGET.bak'
+    fi
   fi
 
-  mv '${TARGET}.tmp' '$TARGET'
+  mv '$TARGET.tmp' '$TARGET'
+
+  echo '$SHA  $TARGET' | sha256sum -c -
 "
 
-echo "[5/5] Installed"
+echo "[6/7] Updating resource"
+/usr/bin/python3 update-resource.py "$SHA"
+
+echo "[7/7] Installed successfully"
+
 echo
-echo "Resource URL:"
-echo "/local/nspanel-performance/${NAME}?v=${SHA:0:12}"
+echo "Build: ${SHA:0:12}"
+echo "Resource:"
+echo "/local/nspanel-performance/nspanel-performance-monitor.js?v=${SHA:0:12}"
+
+echo
+echo "Reload the Home Assistant dashboard."

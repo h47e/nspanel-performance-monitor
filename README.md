@@ -1,90 +1,107 @@
 # NSPanel Performance Monitor
 
-A Home Assistant dashboard card for monitoring
-NSPanel Easy performance.
+Automatic NSPanel Easy performance monitoring
+for Home Assistant.
 
 [Русская документация](README.ru.md)
 
+## Installation
+
+1. Open Home Assistant Marketplace.
+2. Add the custom repository:
+   https://github.com/h47e/nspanel-performance-monitor
+3. Install NSPanel Performance Monitor.
+4. Add the card using the dashboard editor.
+
+The monitor automatically discovers compatible panels,
+automations, Blueprint versions and diagnostic sensors.
+
+Administrator permissions are required for discovery
+and automation trace access.
+
+## Minimal configuration
+
+```yaml
+type: custom:nspanel-performance-monitor
+```
+
+No manual device IDs or sensor IDs are required.
+
 ## Features
 
-- Home Assistant automation trace analysis.
-- ESPHome diagnostic sensors.
-- Page processing statistics.
-- Page transition round-trip time (RTT).
+- Automatic NSPanel discovery.
+- Automatic Blueprint version detection.
+- Native visual configuration editor.
+- Multiple panel profiles.
+- ESP32 diagnostics.
+- Automation trace analysis.
+- Built-in page transition tests.
+- RTT benchmarks.
 - Blueprint version comparison.
 - Local performance archives.
 - JSON import and export.
-- Multiple panel profiles.
 - English and Russian interfaces.
 
-## Requirements
-
-- Home Assistant with a compatible NSPanel Easy setup.
-- An ESPHome-connected NSPanel.
-- Access to automation traces.
-- Recorder history for diagnostic charts.
-- Administrator permissions for discovery and trace access.
-
-## Manual installation
-
-1. Copy `dist/nspanel-performance-monitor.js` to
-   `/config/www/nspanel-performance/`.
-2. Add the following dashboard resource:
-
-   `/local/nspanel-performance/nspanel-performance-monitor.js`
-
-3. Select JavaScript Module as the resource type.
-4. Configure the dashboard using `examples/dashboard.yaml`.
-5. Replace all example identifiers with your own values.
-6. Reload the browser.
-
-## HACS
-
-The repository is prepared for the HACS Dashboard category.
-HACS installation has not yet been validated.
-
-## Configuration
+## Optional configuration
 
 | Option | Description |
 |---|---|
-| language | auto, en or ru |
-| panels | List of panel profiles |
-| item_id | Automation trace identifier |
-| panel_device_id | Home Assistant device registry ID |
-| panel_service_prefix | ESPHome service prefix |
-| release | Installed Blueprint version |
-| since | Start of the current Blueprint measurement period |
-| diagnostics | Diagnostic sensor entity IDs |
-| allow_rtt | Enable the page transition test |
-| page_test | Optional page test script |
-| button_test | Optional indicator test script |
+| language | auto, ru or en |
+| release | Manual Blueprint version override |
+| device_ids | Selected devices |
+| allow_rtt | Enable page transition tests |
+| blueprint_path | Explicit Blueprint path |
+| panels | Advanced manual panel profiles |
+
+Examples:
+
+- examples/dashboard.yaml
+- examples/dashboard-advanced.yaml
+
+Existing manual configurations remain supported.
 
 ## Measurements
 
 Blueprint duration measures automation processing time.
 
-RTT measures the time between sending a page command
-and receiving the corresponding page_changed event.
-It does not measure complete display rendering.
+RTT measures page confirmation latency, not complete
+display rendering time.
 
 ## Storage
 
 Archives are stored in browser localStorage.
-
-Clearing browser data removes local archives.
 Export JSON backups regularly.
 
 Monitoring collects traces while the dashboard is active.
-It is not a continuous server-side collector.
+There is no continuous server-side collector.
 
 ## Safety
 
-RTT tests switch display pages.
+Page tests switch display pages.
 
 Optional indicator tests may toggle real lighting.
-Configure scripts for the correct panel.
+Indicator tests require an explicitly configured script.
 
-Do not use the panel during an active RTT test.
+## Manual installation
+
+Copy dist/nspanel-performance-monitor.js to
+/config/www/nspanel-performance/.
+
+Add the following JavaScript module resource:
+
+/local/nspanel-performance/nspanel-performance-monitor.js
+
+Use a version query parameter when updating manually.
+
+## Compatibility
+
+Tested with the current NSPanel Easy modification
+on one physical panel.
+
+Multiple physical panels and legacy HACS installation
+require further validation.
+
+Marketplace installation of 1.7.0 is pending validation.
 
 ## Development
 
@@ -93,37 +110,12 @@ Requirements: Python 3 and Node.js 18 or later.
     python3 build.py
     node tests/monitor.test.cjs
 
-The generated JavaScript is located in dist/.
+See DEVELOPMENT.md for automated SSH deployment.
 
-For SSH deployment:
+## Related project
 
-    ./deploy.sh
-
-Configure the SSH host alias `hass` before deployment.
-
-## Project
-
-Designed for H47E NSPanel Easy.
-
-Related project:
 https://github.com/h47e/NSPanel-Easy
 
+## License
 
-## Home Assistant Marketplace
-
-For Home Assistant 2026.11 and later:
-
-1. Open Settings > Marketplace.
-2. Select Add from link.
-3. Enter h47e/nspanel-performance-monitor.
-4. Select Dashboard if prompted.
-5. Install the card and reload the browser.
-
-For older Home Assistant versions, use HACS
-and add the repository as a custom Dashboard repository.
-
-Marketplace installation has been verified
-with Home Assistant 2026.12.
-
-Multi-panel operation with multiple physical devices
-and legacy HACS installation require further testing.
+MIT

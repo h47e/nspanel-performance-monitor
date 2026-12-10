@@ -70,9 +70,33 @@ class NSPanelPerformanceV14Panel extends NSPanelPerformanceV13 {
       if (el) {
         el.disabled =
           el.disabled ||
-          !kinds.every(available);
+          !(
+            kinds.every(available) ||
+            (id === "test_pages" &&
+             this.builtinPagesAvailable())
+          );
       }
     }
+  }
+
+  builtinPagesAvailable() {
+    const prefix = this.config.panel_service_prefix;
+    const services = this._hass?.services?.esphome || {};
+    const page = this._hass?.states?.[
+      this.config.diagnostics?.page
+    ]?.state;
+
+    return Boolean(
+      this.config.allow_rtt !== false &&
+      !this.config.page_test &&
+      !this.config.page_test_name &&
+      this.config.panel_device_id &&
+      prefix &&
+      services[prefix + "_component_text_list"] &&
+      services[prefix + "_component_val"] &&
+      page &&
+      !["unknown", "unavailable"].includes(page)
+    );
   }
 
   async runRTT() {
@@ -103,6 +127,29 @@ class NSPanelPerformanceV14Panel extends NSPanelPerformanceV13 {
   }
 
   async runTests(kinds) {
+    if (
+      kinds.length === 1 &&
+      kinds[0] === "pages" &&
+      this.builtinPagesAvailable()
+    ) {
+      if (
+        this.testRunning ||
+        this.rttBusy ||
+        this.scriptsActive()
+      ) return;
+
+      if (!nspConfirm(this,
+        "Панель будет переключать страницы. " +
+        "Во время теста не пользуйся экраном."
+      )) return;
+
+      this.put("test_status",
+        "Результаты в разделе RTT");
+
+      await this.runRTT();
+      return;
+    }
+
     for (const kind of kinds) {
       if (!this.scriptId(kind)) {
         this.put(
@@ -137,14 +184,26 @@ class NSPanelPerformanceV14 extends HTMLElement {
   }
 
   setConfig(config) {
-    if (!Array.isArray(config.panels) ||
-        !config.panels.length) {
-      throw new Error("Укажи хотя бы одну панель");
+    if (config.panels !== undefined &&
+        !Array.isArray(config.panels)) {
+      throw new Error("panels must be an array");
+    }
+
+    if (
+      config.device_ids !== undefined &&
+      (
+        !Array.isArray(config.device_ids) ||
+        config.device_ids.some(
+          id => typeof id !== "string" || !id.trim()
+        )
+      )
+    ) {
+      throw new Error("device_ids must be an array of device IDs");
     }
 
     this.config = config;
 
-    this.profiles = config.panels.map(p => ({
+    this.profiles = (config.panels || []).map(p => ({
       refresh_seconds: 30,
       trace_limit: 50,
       release: config.release,
@@ -186,6 +245,8 @@ class NSPanelPerformanceV14 extends HTMLElement {
     }
 
     this.scanned = false;
+    this.selectedId = undefined;
+    this.child = null;
 
     this.build();
 
@@ -362,7 +423,11 @@ class NSPanelPerformanceV14 extends HTMLElement {
 
     this.fillSelect();
 
-    this.selectPanel(this.profiles[0].panel_device_id);
+    if (this.profiles.length) {
+      this.selectPanel(this.profiles[0].panel_device_id);
+    } else {
+      this.put("scan_status", "Ожидание поиска панелей");
+    }
   }
 
   fillSelect() {
@@ -458,10 +523,13 @@ class NSPanelPerformanceV14 extends HTMLElement {
         .replace(/[^a-z0-9_]+/g, "_")
     ];
 
-    return candidates.find(prefix =>
+    const matches = [...new Set(candidates)].filter(prefix =>
+      /^[a-z0-9_]+$/.test(prefix) &&
       services[prefix + "_component_text_list"] &&
       services[prefix + "_component_val"]
     );
+
+    return matches.length === 1 ? matches[0] : undefined;
   }
 
   discoverySince(itemId, release) {
@@ -483,6 +551,82 @@ class NSPanelPerformanceV14 extends HTMLElement {
     return now;
   }
 
+  matchesBlueprint(bp) {
+    if (!bp || typeof bp.path !== "string") return false;
+
+    if (this.config.blueprint_path) {
+      return bp.path === this.config.blueprint_path;
+    }
+
+    return /(^|\/)nspanel_easy_blueprint\.ya?ml$/i.test(bp.path);
+  }
+
+  resolveBlueprintVersion(path, blueprints) {
+    const configured = String(
+      this.config.release || ""
+    ).trim();
+
+    const valid = /^\d+\.\d+\.\d+$/;
+
+    if (valid.test(configured)) {
+      return configured;
+    }
+
+    const entry = blueprints?.[path];
+
+    const name = String(
+      entry?.name ||
+      entry?.metadata?.name ||
+      ""
+    );
+
+    const match = name.match(
+      /\((\d+\.\d+\.\d+)\)\s*$/
+    );
+
+    return match?.[1] || null;
+  }
+
+  matchesSelectedDevice(deviceId) {
+    const ids = this.config.device_ids || [];
+
+    return !ids.length || ids.includes(deviceId);
+  }
+
+  async relatedAutomations(blueprints, entities) {
+    const ids = new Set();
+
+    for (const path of Object.keys(blueprints)) {
+      if (!this.matchesBlueprint({path})) continue;
+
+      const related = await this._hass.callWS({
+        type: "search/related",
+        item_type: "automation_blueprint",
+        item_id: path
+      });
+
+      const automations = related.automation || [];
+
+      if (!Array.isArray(automations)) {
+        throw new Error("Invalid related automation list");
+      }
+
+      for (const id of automations) {
+        if (
+          typeof id === "string" &&
+          id.startsWith("automation.")
+        ) {
+          ids.add(id);
+        }
+      }
+    }
+
+    return [...ids].map(id =>
+      entities.find(e => e.entity_id === id) ||
+      {entity_id: id}
+    ).filter(e => !e.disabled_by);
+  }
+
   async discover() {
     if (!this._hass || !this.config || this.scanning) return;
 
@@ -491,6 +635,15 @@ class NSPanelPerformanceV14 extends HTMLElement {
       this.put("scan_status", "Поиск доступен после теста");
       return;
     }
+
+    if (this.preview && !this.profiles.length) {
+      this.scanned = true;
+      this.put("scan_status",
+        "Сохрани карточку для поиска панелей");
+      return;
+    }
+
+    const activeConfig = this.config;
 
     this.scanning = true;
     this.scanned = true;
@@ -509,6 +662,11 @@ class NSPanelPerformanceV14 extends HTMLElement {
         })
       ]);
 
+      let blueprints = {};
+      let areas = [];
+
+      if (this.config !== activeConfig) return;
+
       const configured = new Set(
         this.profiles.map(p => p.panel_device_id)
       );
@@ -517,6 +675,7 @@ class NSPanelPerformanceV14 extends HTMLElement {
 
       for (const d of devices) {
         if (configured.has(d.id)) continue;
+        if (!this.matchesSelectedDevice(d.id)) continue;
 
         const related = entities.filter(e =>
           e.device_id === d.id &&
@@ -541,10 +700,7 @@ class NSPanelPerformanceV14 extends HTMLElement {
         found.push({device: d, entities: related, page});
       }
 
-      const automations = entities.filter(e =>
-        e.entity_id.startsWith("automation.") &&
-        !e.disabled_by
-      );
+
 
       const bindings = new Map();
 
@@ -557,11 +713,36 @@ class NSPanelPerformanceV14 extends HTMLElement {
           " • Проверка автоматизаций..."
         );
 
+        blueprints = await this._hass.callWS({
+          type: "blueprint/list",
+          domain: "automation"
+        });
+
+        const automations =
+          await this.relatedAutomations(
+            blueprints, entities
+          );
+
+        try {
+          areas = await this._hass.callWS({
+            type: "config/area_registry/list"
+          });
+
+          if (!Array.isArray(areas)) areas = [];
+        } catch {
+          areas = [];
+        }
+
+        if (this.config !== activeConfig) return;
+
         for (const e of automations) {
           const id = this._hass.states[e.entity_id]
             ?.attributes?.id || e.unique_id;
 
-          if (!id) continue;
+          if (!id) {
+            failed++;
+            continue;
+          }
 
           try {
             const cfg = await this._hass.callApi(
@@ -572,8 +753,7 @@ class NSPanelPerformanceV14 extends HTMLElement {
 
             const bp = cfg.use_blueprint;
 
-            if (!bp ||
-                bp.path !== this.config.blueprint_path) {
+            if (!this.matchesBlueprint(bp)) {
               continue;
             }
 
@@ -587,7 +767,8 @@ class NSPanelPerformanceV14 extends HTMLElement {
 
             bindings.get(deviceId).push({
               item_id: String(id),
-              automation: e.entity_id
+              automation: e.entity_id,
+              blueprint_path: bp.path
             });
 
           } catch {
@@ -596,12 +777,38 @@ class NSPanelPerformanceV14 extends HTMLElement {
         }
       }
 
+      if (this.config !== activeConfig) return;
+
       let added = 0;
       const skipped = [];
 
+      const prefixCounts = new Map();
+
+      for (const candidate of found) {
+        const prefix = this.servicePrefix(
+          candidate.device,
+          candidate.page.entity_id
+        );
+
+        if (prefix) {
+          prefixCounts.set(
+            prefix,
+            (prefixCounts.get(prefix) || 0) + 1
+          );
+        }
+      }
+
       for (const item of found) {
         const d = item.device;
-        const name = d.name_by_user || d.name || d.id;
+        const area = areas.find(
+          a => a.area_id === d.area_id
+        );
+
+        const name =
+          d.name_by_user ||
+          area?.name ||
+          d.name ||
+          d.id;
 
         const matches = bindings.get(d.id) || [];
 
@@ -609,7 +816,15 @@ class NSPanelPerformanceV14 extends HTMLElement {
           d, item.page.entity_id
         );
 
-        if (matches.length !== 1 || !prefix) {
+        if (
+          failed > 0 ||
+          matches.length !== 1 ||
+          !prefix ||
+          prefixCounts.get(prefix) !== 1 ||
+          this.profiles.some(
+            p => p.panel_service_prefix === prefix
+          )
+        ) {
           skipped.push(
             name + ": требуется ручная настройка"
           );
@@ -627,7 +842,17 @@ class NSPanelPerformanceV14 extends HTMLElement {
           continue;
         }
 
-        const release = this.config.release;
+        const release = this.resolveBlueprintVersion(
+          binding.blueprint_path,
+          blueprints
+        );
+
+        if (!release) {
+          skipped.push(
+            name + ": версия Blueprint не определена"
+          );
+          continue;
+        }
 
         this.profiles.push({
           ...binding,
@@ -640,7 +865,7 @@ class NSPanelPerformanceV14 extends HTMLElement {
           ),
           refresh_seconds: 30,
           trace_limit: 50,
-          allow_rtt: false,
+          allow_rtt: this.config.allow_rtt !== false,
           diagnostics: this.diagnosticEntities(
             item.entities, item.page.entity_id
           )
@@ -650,6 +875,11 @@ class NSPanelPerformanceV14 extends HTMLElement {
       }
 
       this.fillSelect();
+
+      if (!this.child && this.profiles.length) {
+        this.selectPanel(this.profiles[0].panel_device_id);
+      }
+
       this.renderComparison();
 
       this.put(
@@ -657,6 +887,9 @@ class NSPanelPerformanceV14 extends HTMLElement {
         "Панелей: " + this.profiles.length +
         " • Добавлено: " + added +
         " • Ошибок чтения конфигураций: " + failed +
+        (!this.profiles.length
+          ? " • Совместимые панели не найдены"
+          : "") +
         (skipped.length ? "\n" + skipped.join("\n") : "")
       );
 
@@ -668,7 +901,13 @@ class NSPanelPerformanceV14 extends HTMLElement {
     } finally {
       this.scanning = false;
 
-      this.$("discover").disabled = false;
+      const button = this.$("discover");
+      if (button) button.disabled = false;
+
+      if (this.config !== activeConfig) {
+        this.scanned = false;
+        if (this.isConnected) this.discover();
+      }
     }
   }
 

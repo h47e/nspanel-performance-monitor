@@ -71,7 +71,7 @@ class NSPanelPerformanceV15Panel extends NSPanelPerformanceV14Panel {
     this.put(
       "subtitle",
       this.config.name +
-      " • Monitor 1.6.1 • Blueprint " +
+      " • Monitor 1.7.0 • Blueprint " +
       this.config.release
     );
 
@@ -195,6 +195,76 @@ class NSPanelPerformanceV15Panel extends NSPanelPerformanceV14Panel {
 
 class NSPanelPerformanceV15 extends NSPanelPerformanceV14 {
 
+  static getStubConfig() {
+    return {
+      language: "auto",
+      release: "",
+      allow_rtt: true
+    };
+  }
+
+  static getConfigForm() {
+    return {
+      schema: [
+        {
+          name: "device_ids",
+          required: false,
+          selector: {
+            device: {
+              multiple: true,
+              filter: [
+                {integration: "esphome"}
+              ]
+            }
+          }
+        },
+        {
+          name: "release",
+          required: false,
+          selector: {text: {}}
+        },
+        {
+          name: "language",
+          selector: {
+            select: {
+              options: [
+                {value: "auto", label: "Auto"},
+                {value: "ru", label: "Русский"},
+                {value: "en", label: "English"}
+              ]
+            }
+          }
+        },
+        {
+          name: "allow_rtt",
+          selector: {boolean: {}}
+        }
+      ],
+
+      computeLabel: field => ({
+        device_ids: "NSPanel devices (optional)",
+        release: "Blueprint version (optional)",
+        language: "Language",
+        allow_rtt: "Enable RTT tests"
+      })[field.name],
+
+      computeHelper: field => ({
+        device_ids: "Leave empty to discover all compatible panels.",
+        release: "Leave empty for automatic detection",
+        allow_rtt: "RTT tests switch display pages."
+      })[field.name],
+
+      assertConfig: config => {
+        if (config.panels?.length) {
+          throw new Error(
+            "Advanced panel profiles require YAML mode"
+          );
+        }
+      }
+    };
+  }
+
+
   connectedCallback() {
     nspStartLocale(this);
   }
@@ -210,7 +280,7 @@ class NSPanelPerformanceV15 extends NSPanelPerformanceV14 {
     const title = this.shadowRoot.querySelector("h2");
 
     if (title) {
-      title.textContent = "NSPanel Performance Monitor 1.6.1";
+      title.textContent = "NSPanel Performance Monitor 1.7.0";
     }
 
     nspStartLocale(this);
@@ -241,7 +311,7 @@ class NSPanelPerformanceV15 extends NSPanelPerformanceV14 {
 
     child.setConfig({
       ...p,
-      language: p.language || this.config.language || "ru",
+      language: p.language || this.config.language || "auto",
       rtt_cycles: Number(this.$("cycles").value)
     });
 
@@ -278,4 +348,22 @@ if (!customElements.get("h47e-nspanel-performance-v15")) {
     "h47e-nspanel-performance-v15",
     class extends NSPanelPerformanceV15 {}
   );
+}
+
+
+if (typeof window !== "undefined") {
+  window.customCards = window.customCards || [];
+
+  if (!window.customCards.some(
+    card => card.type === "nspanel-performance-monitor"
+  )) {
+    window.customCards.push({
+      type: "nspanel-performance-monitor",
+      name: "NSPanel Performance Monitor",
+      description: "Automatic NSPanel discovery and diagnostics",
+      preview: false,
+      documentationURL:
+        "https://github.com/h47e/nspanel-performance-monitor"
+    });
+  }
 }

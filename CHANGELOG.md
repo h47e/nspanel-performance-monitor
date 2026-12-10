@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.7.0
+
+- Automatic NSPanel discovery.
+- Automatic Blueprint version detection.
+- Automatic diagnostic sensor mapping.
+- Blueprint-folder-independent discovery.
+- Native visual card editor.
+- Optional multi-device selection.
+- Built-in page transition tests.
+- Home Assistant language detection.
+- Targeted automation discovery.
+- Automatic development resource updates.
+- Backward compatibility with manual profiles.
+
+Known limitations:
+
+- Indicator tests require an external script.
+- Multiple physical panels require further testing.
+- Blueprint versions without metadata require manual input.
+- Clean Marketplace installation of 1.7.0 is pending validation.
+
+
 ## 1.6.1
 
 - Correct release source and asset alignment.
