@@ -1,4 +1,4 @@
-class H47ENSPPerformanceV13 extends H47ENSPPerformanceV12 {
+class NSPanelPerformanceV13 extends NSPanelPerformanceV12 {
 
   build() {
     super.build();
@@ -7,7 +7,7 @@ class H47ENSPPerformanceV13 extends H47ENSPPerformanceV12 {
     this.rttPending = null;
 
     this.rttKey =
-      "h47e-performance-rtt-" + this.config.item_id;
+      nspStorageKey("nspanel-performance-rtt-" + this.config.item_id);
 
     try {
       this.rttSessions = JSON.parse(
@@ -76,7 +76,7 @@ class H47ENSPPerformanceV13 extends H47ENSPPerformanceV12 {
     card.insertBefore(section, this.$("status"));
 
     this.$("rtt_start").onclick = () => {
-      if (h47eConfirm(this, 
+      if (nspConfirm(this,
         "Панель будет переключать страницы. " +
         "Во время теста не пользуйся экраном."
       )) {
@@ -524,7 +524,7 @@ class H47ENSPPerformanceV13 extends H47ENSPPerformanceV12 {
     a.href = url;
 
     a.download =
-      "H47E-NSPanel-RTT-" +
+      "NSPanel-RTT-" +
       this.config.release + "-" +
       new Date().toISOString().slice(0, 10) +
       ".json";
@@ -535,9 +535,9 @@ class H47ENSPPerformanceV13 extends H47ENSPPerformanceV12 {
   }
 }
 
-if (!customElements.get("h47e-nspanel-performance-v13")) {
+if (!customElements.get("nspanel-performance-v13")) {
   customElements.define(
-    "h47e-nspanel-performance-v13",
-    H47ENSPPerformanceV13
+    "nspanel-performance-v13",
+    NSPanelPerformanceV13
   );
 }

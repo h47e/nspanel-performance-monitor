@@ -1,4 +1,4 @@
-class H47ENSPPerformanceV11 extends H47ENSPPerformance {
+class NSPanelPerformanceV11 extends NSPanelPerformance {
 
   build() {
     super.build();
@@ -9,7 +9,7 @@ class H47ENSPPerformanceV11 extends H47ENSPPerformance {
     this.baseline = null;
 
     this.storageKey =
-      "h47e-performance-baseline-" + this.config.item_id;
+      nspStorageKey("nspanel-performance-baseline-" + this.config.item_id);
 
     try {
       this.baseline = JSON.parse(
@@ -191,9 +191,9 @@ class H47ENSPPerformanceV11 extends H47ENSPPerformance {
     card.insertBefore(extra, headings[2]);
 
     this.$("full_test").onclick = () => {
-      if (h47eConfirm(this, 
+      if (nspConfirm(this,
         "Полный тест переключает страницы панели " +
-        "и освещение прихожей. Продолжить?"
+        "и освещение. Продолжить?"
       )) this.runTests(["pages", "buttons"]);
     };
 
@@ -563,8 +563,8 @@ class H47ENSPPerformanceV11 extends H47ENSPPerformance {
 
   scriptId(kind) {
     const name = kind === "pages"
-      ? "H47E NSPanel Performance Test"
-      : "H47E NSPanel Hardware Buttons Test";
+      ? "NSPanel Performance Test"
+      : "NSPanel Hardware Buttons Test";
 
     const configured = kind === "pages"
       ? this.config.page_test
@@ -596,7 +596,7 @@ class H47ENSPPerformanceV11 extends H47ENSPPerformance {
   }
 
   async runScript(name) {
-    const kind = name === "H47E NSPanel Performance Test"
+    const kind = name === "NSPanel Performance Test"
       ? "pages" : "buttons";
 
     await this.runTests([kind]);
@@ -654,9 +654,9 @@ class H47ENSPPerformanceV11 extends H47ENSPPerformance {
   }
 }
 
-if (!customElements.get("h47e-nspanel-performance-v11")) {
+if (!customElements.get("nspanel-performance-v11")) {
   customElements.define(
-    "h47e-nspanel-performance-v11",
-    H47ENSPPerformanceV11
+    "nspanel-performance-v11",
+    NSPanelPerformanceV11
   );
 }

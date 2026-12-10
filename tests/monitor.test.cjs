@@ -17,20 +17,20 @@ const context = {
 
 vm.runInNewContext(
   fs.readFileSync(
-    "dist/h47e-nspanel-performance.js", "utf8"
+    "dist/nspanel-performance-monitor.js", "utf8"
   ),
   context
 );
 
 const names = [
-  "h47e-nspanel-performance",
-  "h47e-nspanel-performance-v11",
-  "h47e-nspanel-performance-v12",
-  "h47e-nspanel-performance-v13",
-  "h47e-nspanel-performance-v14-panel",
-  "h47e-nspanel-performance-v14",
-  "h47e-nspanel-performance-v15-panel",
-  "h47e-nspanel-performance-v15"
+  "nspanel-performance",
+  "nspanel-performance-v11",
+  "nspanel-performance-v12",
+  "nspanel-performance-v13",
+  "nspanel-performance-v14-panel",
+  "nspanel-performance-v14",
+  "nspanel-performance-monitor-panel",
+  "nspanel-performance-monitor"
 ];
 
 for (const name of names) {
@@ -39,7 +39,7 @@ for (const name of names) {
 }
 
 const proto = registry.get(
-  "h47e-nspanel-performance-v15-panel"
+  "nspanel-performance-monitor-panel"
 ).prototype;
 
 const sample = (id, version, time) => ({
@@ -107,7 +107,7 @@ console.log("PASS original data preserved");
 console.log("\nALL TESTS PASSED");
 
 const panel = registry.get(
-  "h47e-nspanel-performance-v14-panel"
+  "nspanel-performance-v14-panel"
 ).prototype;
 
 const resolveScript = (config, states, kind) =>
@@ -184,7 +184,7 @@ assert.equal(
 console.log("PASS ambiguous script rejected");
 
 const wrapper = registry.get(
-  "h47e-nspanel-performance-v14"
+  "nspanel-performance-v14"
 ).prototype;
 
 const profile = {
@@ -228,7 +228,7 @@ console.log("PASS incomplete profile rejected");
 
 console.log("\nRC2 TESTS PASSED");
 
-const translate = context.h47eTranslate;
+const translate = context.nspTranslate;
 
 assert.equal(typeof translate, "function");
 
@@ -311,3 +311,56 @@ assert.equal(
 console.log("PASS translation idempotence");
 
 console.log("\nRC3 TESTS PASSED");
+
+const storage = new Map();
+
+context.localStorage = {
+  getItem: key =>
+    storage.has(key) ? storage.get(key) : null,
+
+  setItem: (key, value) =>
+    storage.set(key, String(value))
+};
+
+const storageKey = context.nspStorageKey;
+
+assert.equal(typeof storageKey, "function");
+
+const oldKey = "h47e-performance-archive-v1-test";
+const newKey = "nspanel-performance-archive-v1-test";
+
+storage.set(oldKey, '[{"run_id":"test"}]');
+
+assert.equal(storageKey(newKey), newKey);
+assert.equal(storage.get(newKey), storage.get(oldKey));
+assert(storage.has(oldKey));
+
+console.log("PASS legacy archive migrated");
+
+storage.set(newKey, "new archive");
+
+assert.equal(storageKey(newKey), newKey);
+assert.equal(storage.get(newKey), "new archive");
+
+console.log("PASS existing archive preserved");
+
+assert.equal(
+  storageKey("nspanel-performance-rtt-empty"),
+  "nspanel-performance-rtt-empty"
+);
+
+console.log("PASS empty storage");
+
+assert(
+  registry.has("nspanel-performance-monitor")
+);
+
+console.log("PASS neutral card registration");
+
+assert(
+  registry.has("h47e-nspanel-performance-v15")
+);
+
+console.log("PASS legacy card compatibility");
+
+console.log("\nNAMING AND MIGRATION TESTS PASSED");

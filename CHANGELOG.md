@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.6.1
+
+- Correct release source and asset alignment.
+- Correct Marketplace manifest and documentation.
+- Neutral project name and installation paths.
+- Preserve existing archives and dashboard compatibility.
+
+
+## 1.6.0
+
+- Neutral project and card names.
+- Stable version-independent card type.
+- Neutral JavaScript filename and installation path.
+- Automatic migration of existing browser archives.
+- Backward compatibility with the old card type.
+- No changes to the archive JSON format.
+
+
 ## 1.5.0 - 2026-12-10
 
 First stable release.

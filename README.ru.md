@@ -1,4 +1,4 @@
-# H47E NSPanel Performance Monitor
+# NSPanel Performance Monitor
 
 Карточка Home Assistant для диагностики NSPanel Easy.
 
@@ -19,10 +19,10 @@
 ## Установка
 
 1. Скопируйте готовый JavaScript из каталога dist
-   в /config/www/h47e/.
+   в /config/www/nspanel-performance/.
 2. Добавьте ресурс:
 
-   /local/h47e/h47e-nspanel-performance.js
+   /local/nspanel-performance/nspanel-performance-monitor.js
 
 3. Выберите тип «Модуль JavaScript».
 4. Используйте examples/dashboard.yaml.
@@ -82,7 +82,7 @@ RTT показывает задержку подтверждения смены 
 
 ## Связанный проект
 
-https://github.com/h47e/H47E-NSPanel-Easy
+https://github.com/h47e/NSPanel-Easy
 
 
 ## Установка через Marketplace
@@ -91,7 +91,7 @@ https://github.com/h47e/H47E-NSPanel-Easy
 
 1. Откройте Настройки > Marketplace.
 2. Выберите добавление по ссылке.
-3. Укажите h47e/h47e-nspanel-performance.
+3. Укажите h47e/nspanel-performance-monitor.
 4. При необходимости выберите категорию Dashboard.
 5. Установите карточку и обновите браузер.
 

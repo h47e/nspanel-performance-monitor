@@ -1,4 +1,4 @@
-class H47ENSPPerformance extends HTMLElement {
+class NSPanelPerformance extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({mode: "open"});
@@ -140,7 +140,7 @@ class H47ENSPPerformance extends HTMLElement {
       </style>
 
       <ha-card>
-        <h2>H47E Performance Monitor</h2>
+        <h2>NSPanel Performance Monitor</h2>
         <div class="muted" id="subtitle"></div>
 
         <div class="grid">
@@ -198,7 +198,7 @@ class H47ENSPPerformance extends HTMLElement {
 
     this.put(
       "subtitle",
-      "NSPanel • H47E " + this.config.release
+      "NSPanel • Blueprint " + this.config.release
     );
 
     this.$("refresh").onclick = () => this.refresh();
@@ -206,17 +206,17 @@ class H47ENSPPerformance extends HTMLElement {
 
     this.$("test_pages").onclick = () =>
       this.runScript(
-        "H47E NSPanel Performance Test",
+        "NSPanel Performance Test",
         this.config.page_test
       );
 
     this.$("test_buttons").onclick = () => {
-      if (!h47eConfirm(this, "Тест будет переключать свет прихожей. Запустить?")) {
+      if (!nspConfirm(this, "Тест будет переключать освещение. Запустить?")) {
         return;
       }
 
       this.runScript(
-        "H47E NSPanel Hardware Buttons Test",
+        "NSPanel Hardware Buttons Test",
         this.config.button_test
       );
     };
@@ -547,7 +547,7 @@ class H47ENSPPerformance extends HTMLElement {
     const a = document.createElement("a");
 
     a.href = url;
-    a.download = "H47E-NSPanel-performance-" +
+    a.download = "NSPanel-performance-" +
       this.config.release + ".json";
 
     a.click();
@@ -556,9 +556,9 @@ class H47ENSPPerformance extends HTMLElement {
   }
 }
 
-if (!customElements.get("h47e-nspanel-performance")) {
+if (!customElements.get("nspanel-performance")) {
   customElements.define(
-    "h47e-nspanel-performance",
-    H47ENSPPerformance
+    "nspanel-performance",
+    NSPanelPerformance
   );
 }

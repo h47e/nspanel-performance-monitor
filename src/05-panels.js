@@ -1,4 +1,4 @@
-class H47ENSPPerformanceV14Panel extends H47ENSPPerformanceV13 {
+class NSPanelPerformanceV14Panel extends NSPanelPerformanceV13 {
 
   build() {
     super.build();
@@ -126,7 +126,7 @@ class H47ENSPPerformanceV14Panel extends H47ENSPPerformanceV13 {
 }
 
 
-class H47ENSPPerformanceV14 extends HTMLElement {
+class NSPanelPerformanceV14 extends HTMLElement {
 
   constructor() {
     super();
@@ -302,7 +302,7 @@ class H47ENSPPerformanceV14 extends HTMLElement {
       </style>
 
       <ha-card>
-        <h2>H47E NSPanel Monitor 1.4</h2>
+        <h2>NSPanel Performance Monitor 1.4</h2>
 
         <div class="controls">
           <div class="field">
@@ -405,7 +405,7 @@ class H47ENSPPerformanceV14 extends HTMLElement {
     this.selectedId = id;
 
     const child = document.createElement(
-      "h47e-nspanel-performance-v14-panel"
+      "nspanel-performance-v14-panel"
     );
 
     child.setConfig({
@@ -433,7 +433,7 @@ class H47ENSPPerformanceV14 extends HTMLElement {
           String(e.original_name || "").toLowerCase() ===
             originalName.toLowerCase()
         )
-      )?.entity_id || "sensor.h47e_not_available";
+      )?.entity_id || "sensor.nspanel_monitor_not_available";
 
     return {
       heap: find("_free_heap", "Free Heap"),
@@ -466,7 +466,7 @@ class H47ENSPPerformanceV14 extends HTMLElement {
 
   discoverySince(itemId, release) {
     const key =
-      "h47e-discovery-since-" + itemId + "-" + release;
+      nspStorageKey("nspanel-discovery-since-" + itemId + "-" + release);
 
     const now = new Date().toISOString();
 
@@ -707,7 +707,7 @@ class H47ENSPPerformanceV14 extends HTMLElement {
       try {
         sessions = JSON.parse(
           localStorage.getItem(
-            "h47e-performance-rtt-" + p.item_id
+            nspStorageKey("nspanel-performance-rtt-" + p.item_id)
           ) || "[]"
         );
       } catch {}
@@ -753,16 +753,16 @@ class H47ENSPPerformanceV14 extends HTMLElement {
   }
 }
 
-if (!customElements.get("h47e-nspanel-performance-v14-panel")) {
+if (!customElements.get("nspanel-performance-v14-panel")) {
   customElements.define(
-    "h47e-nspanel-performance-v14-panel",
-    H47ENSPPerformanceV14Panel
+    "nspanel-performance-v14-panel",
+    NSPanelPerformanceV14Panel
   );
 }
 
-if (!customElements.get("h47e-nspanel-performance-v14")) {
+if (!customElements.get("nspanel-performance-v14")) {
   customElements.define(
-    "h47e-nspanel-performance-v14",
-    H47ENSPPerformanceV14
+    "nspanel-performance-v14",
+    NSPanelPerformanceV14
   );
 }

@@ -27,7 +27,7 @@ jobs:
         run: python3 build.py
 
       - name: Validate JavaScript
-        run: node --check dist/h47e-nspanel-performance.js
+        run: node --check dist/nspanel-performance-monitor.js
 
       - name: Run tests
         run: node tests/monitor.test.cjs

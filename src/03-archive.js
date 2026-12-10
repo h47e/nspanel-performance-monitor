@@ -1,10 +1,10 @@
-class H47ENSPPerformanceV12 extends H47ENSPPerformanceV11 {
+class NSPanelPerformanceV12 extends NSPanelPerformanceV11 {
 
   build() {
     super.build();
 
     this.archiveKey =
-      "h47e-performance-archive-v1-" + this.config.item_id;
+      nspStorageKey("nspanel-performance-archive-v1-" + this.config.item_id);
 
     this.archiveRows = [];
     this.archiveMessage = "";
@@ -285,7 +285,7 @@ class H47ENSPPerformanceV12 extends H47ENSPPerformanceV11 {
       let version = file.name.match(/\d+\.\d+\.\d+/)?.[0];
 
       if (rows.some(r => !this.validVersion(r?.version))) {
-        version = h47ePrompt(this, 
+        version = nspPrompt(this,
           "Версия Blueprint импортируемого отчёта:",
           version || ""
         );
@@ -482,7 +482,7 @@ class H47ENSPPerformanceV12 extends H47ENSPPerformanceV11 {
     a.href = url;
 
     a.download =
-      "H47E-NSPanel-archive-" +
+      "NSPanel-archive-" +
       new Date().toISOString().slice(0, 10) +
       ".json";
 
@@ -492,9 +492,9 @@ class H47ENSPPerformanceV12 extends H47ENSPPerformanceV11 {
   }
 }
 
-if (!customElements.get("h47e-nspanel-performance-v12")) {
+if (!customElements.get("nspanel-performance-v12")) {
   customElements.define(
-    "h47e-nspanel-performance-v12",
-    H47ENSPPerformanceV12
+    "nspanel-performance-v12",
+    NSPanelPerformanceV12
   );
 }

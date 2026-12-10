@@ -27,13 +27,13 @@ for name in modules:
     )
 
 bundle = (
-    "// H47E Performance Monitor 1.5.0\n"
+    "// NSPanel Performance Monitor 1.6.1\n"
     "// Generated file. Edit src/ instead.\n\n"
     + "\n\n".join(parts)
     + "\n"
 )
 
-target = root / "dist/h47e-nspanel-performance.js"
+target = root / "dist/nspanel-performance-monitor.js"
 
 target.parent.mkdir(exist_ok=True)
 

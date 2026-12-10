@@ -1,4 +1,4 @@
-# H47E NSPanel Performance Monitor
+# NSPanel Performance Monitor
 
 A Home Assistant dashboard card for monitoring
 NSPanel Easy performance.
@@ -27,11 +27,11 @@ NSPanel Easy performance.
 
 ## Manual installation
 
-1. Copy `dist/h47e-nspanel-performance.js` to
-   `/config/www/h47e/`.
+1. Copy `dist/nspanel-performance-monitor.js` to
+   `/config/www/nspanel-performance/`.
 2. Add the following dashboard resource:
 
-   `/local/h47e/h47e-nspanel-performance.js`
+   `/local/nspanel-performance/nspanel-performance-monitor.js`
 
 3. Select JavaScript Module as the resource type.
 4. Configure the dashboard using `examples/dashboard.yaml`.
@@ -106,7 +106,7 @@ Configure the SSH host alias `hass` before deployment.
 Designed for H47E NSPanel Easy.
 
 Related project:
-https://github.com/h47e/H47E-NSPanel-Easy
+https://github.com/h47e/NSPanel-Easy
 
 
 ## Home Assistant Marketplace
@@ -115,7 +115,7 @@ For Home Assistant 2026.11 and later:
 
 1. Open Settings > Marketplace.
 2. Select Add from link.
-3. Enter h47e/h47e-nspanel-performance.
+3. Enter h47e/nspanel-performance-monitor.
 4. Select Dashboard if prompted.
 5. Install the card and reload the browser.
 

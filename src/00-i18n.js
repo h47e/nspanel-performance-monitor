@@ -1,4 +1,4 @@
-const H47E_I18N = Object.fromEntries(`
+const NSP_I18N = Object.fromEntries(`
 Инициализация|Initialization
 Главная|Home
 Датчики|Sensors
@@ -148,8 +148,8 @@ RTT макс.|Max RTT
 Трассировки за время последнего RTT-теста|Traces during latest RTT test
 Только значимые события|Significant events only
 Нет завершённого теста|No completed test
-Тест будет переключать свет прихожей. Запустить?|The test will toggle lighting. Continue?
-Полный тест переключает страницы панели и освещение прихожей. Продолжить?|The full test switches panel pages and lighting. Continue?
+Тест будет переключать освещение. Запустить?|The test will toggle lighting. Continue?
+Полный тест переключает страницы панели и освещение. Продолжить?|The full test switches panel pages and lighting. Continue?
 Панель будет переключать страницы. Во время теста не пользуйся экраном.|The panel will switch pages. Do not use the screen during the test.
 мс|ms
 КиБ|KiB
@@ -159,7 +159,7 @@ RTT макс.|Max RTT
 `.trim().split("\n").map(line => line.split("|")));
 
 
-function h47eLanguage(host) {
+function nspLanguage(host) {
   const configured = host.config?.language || "ru";
 
   if (configured === "auto") {
@@ -175,9 +175,9 @@ function h47eLanguage(host) {
 }
 
 
-const H47E_I18N_PATTERN = new RegExp(
+const NSP_I18N_PATTERN = new RegExp(
   "(?<![\\p{L}\\p{N}_])(?:" +
-  Object.keys(H47E_I18N)
+  Object.keys(NSP_I18N)
     .sort((a, b) => b.length - a.length)
     .map(s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
     .join("|") +
@@ -186,18 +186,18 @@ const H47E_I18N_PATTERN = new RegExp(
 );
 
 
-function h47eTranslate(host, value) {
+function nspTranslate(host, value) {
   if (
     typeof value !== "string" ||
-    h47eLanguage(host) === "ru"
+    nspLanguage(host) === "ru"
   ) {
     return value;
   }
 
   return value
     .replace(
-      H47E_I18N_PATTERN,
-      phrase => H47E_I18N[phrase] || phrase
+      NSP_I18N_PATTERN,
+      phrase => NSP_I18N[phrase] || phrase
     )
     .replace(
       /(\d)\s+с(?=$|[\s•,;])/gu,
@@ -206,22 +206,22 @@ function h47eTranslate(host, value) {
 }
 
 
-function h47eConfirm(host, message) {
+function nspConfirm(host, message) {
   return globalThis.confirm(
-    h47eTranslate(host, message)
+    nspTranslate(host, message)
   );
 }
 
 
-function h47ePrompt(host, message, value) {
+function nspPrompt(host, message, value) {
   return globalThis.prompt(
-    h47eTranslate(host, message),
+    nspTranslate(host, message),
     value
   );
 }
 
 
-function h47eTranslateNode(host, node) {
+function nspTranslateNode(host, node) {
   if (!node) return;
 
   if (node.nodeType === 3) {
@@ -248,12 +248,12 @@ function h47eTranslateNode(host, node) {
     ) {
       const name = host.config.name;
 
-      translated = name + h47eTranslate(
+      translated = name + nspTranslate(
         host,
         original.slice(name.length)
       );
     } else {
-      translated = h47eTranslate(host, original);
+      translated = nspTranslate(host, original);
     }
 
     if (translated !== original) {
@@ -264,37 +264,37 @@ function h47eTranslateNode(host, node) {
   }
 
   for (const child of node.childNodes || []) {
-    h47eTranslateNode(host, child);
+    nspTranslateNode(host, child);
   }
 }
 
 
-function h47eStopLocale(host) {
+function nspStopLocale(host) {
   host.localeObserver?.disconnect();
   host.localeObserver = null;
 }
 
 
-function h47eStartLocale(host) {
-  h47eStopLocale(host);
+function nspStartLocale(host) {
+  nspStopLocale(host);
 
   if (
-    h47eLanguage(host) !== "en" ||
+    nspLanguage(host) !== "en" ||
     !host.shadowRoot
   ) return;
 
-  h47eTranslateNode(host, host.shadowRoot);
+  nspTranslateNode(host, host.shadowRoot);
 
   if (!host.isConnected) return;
 
   host.localeObserver = new MutationObserver(records => {
     for (const record of records) {
       if (record.type === "characterData") {
-        h47eTranslateNode(host, record.target);
+        nspTranslateNode(host, record.target);
       }
 
       for (const node of record.addedNodes || []) {
-        h47eTranslateNode(host, node);
+        nspTranslateNode(host, node);
       }
     }
   });
@@ -304,4 +304,32 @@ function h47eStartLocale(host) {
     childList: true,
     characterData: true
   });
+}
+
+
+// Preserve archives created before version 1.6.0.
+function nspStorageKey(key) {
+  try {
+    if (localStorage.getItem(key) !== null) {
+      return key;
+    }
+
+    const legacy = key.replace(
+      /^nspanel-/, "h47e-"
+    );
+
+    if (legacy === key) return key;
+
+    const value = localStorage.getItem(legacy);
+
+    if (value !== null) {
+      try {
+        localStorage.setItem(key, value);
+      } catch {
+        return legacy;
+      }
+    }
+  } catch {}
+
+  return key;
 }

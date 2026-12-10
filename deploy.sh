@@ -9,15 +9,15 @@ python3 build.py
 echo "[2/5] Running tests"
 node tests/monitor.test.cjs
 
-FILE="dist/h47e-nspanel-performance.js"
+FILE="dist/nspanel-performance-monitor.js"
 NAME="$(basename "$FILE")"
-TARGET="/config/www/h47e/$NAME"
+TARGET="/config/www/nspanel-performance/$NAME"
 
 SHA="$(sha256sum "$FILE" | awk '{print $1}')"
 
 echo "[3/5] Uploading"
 
-ssh hass "mkdir -p /config/www/h47e"
+ssh hass "mkdir -p /config/www/nspanel-performance"
 
 ssh hass "cat > '${TARGET}.tmp'" < "$FILE"
 
@@ -37,4 +37,4 @@ ssh hass "
 echo "[5/5] Installed"
 echo
 echo "Resource URL:"
-echo "/local/h47e/${NAME}?v=${SHA:0:12}"
+echo "/local/nspanel-performance/${NAME}?v=${SHA:0:12}"

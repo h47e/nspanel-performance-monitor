@@ -5,7 +5,7 @@ views:
     icon: mdi:speedometer
     type: panel
     cards:
-      - type: custom:h47e-nspanel-performance-v15
+      - type: custom:nspanel-performance-monitor
 
         language: auto
         release: "1.0.0"

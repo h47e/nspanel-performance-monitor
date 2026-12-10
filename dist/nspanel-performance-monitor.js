@@ -1,9 +1,9 @@
-// H47E Performance Monitor 1.5.0
+// NSPanel Performance Monitor 1.6.1
 // Generated file. Edit src/ instead.
 
 // Module: 00-i18n.js
 
-const H47E_I18N = Object.fromEntries(`
+const NSP_I18N = Object.fromEntries(`
 Инициализация|Initialization
 Главная|Home
 Датчики|Sensors
@@ -153,8 +153,8 @@ RTT макс.|Max RTT
 Трассировки за время последнего RTT-теста|Traces during latest RTT test
 Только значимые события|Significant events only
 Нет завершённого теста|No completed test
-Тест будет переключать свет прихожей. Запустить?|The test will toggle lighting. Continue?
-Полный тест переключает страницы панели и освещение прихожей. Продолжить?|The full test switches panel pages and lighting. Continue?
+Тест будет переключать освещение. Запустить?|The test will toggle lighting. Continue?
+Полный тест переключает страницы панели и освещение. Продолжить?|The full test switches panel pages and lighting. Continue?
 Панель будет переключать страницы. Во время теста не пользуйся экраном.|The panel will switch pages. Do not use the screen during the test.
 мс|ms
 КиБ|KiB
@@ -164,7 +164,7 @@ RTT макс.|Max RTT
 `.trim().split("\n").map(line => line.split("|")));
 
 
-function h47eLanguage(host) {
+function nspLanguage(host) {
   const configured = host.config?.language || "ru";
 
   if (configured === "auto") {
@@ -180,9 +180,9 @@ function h47eLanguage(host) {
 }
 
 
-const H47E_I18N_PATTERN = new RegExp(
+const NSP_I18N_PATTERN = new RegExp(
   "(?<![\\p{L}\\p{N}_])(?:" +
-  Object.keys(H47E_I18N)
+  Object.keys(NSP_I18N)
     .sort((a, b) => b.length - a.length)
     .map(s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
     .join("|") +
@@ -191,18 +191,18 @@ const H47E_I18N_PATTERN = new RegExp(
 );
 
 
-function h47eTranslate(host, value) {
+function nspTranslate(host, value) {
   if (
     typeof value !== "string" ||
-    h47eLanguage(host) === "ru"
+    nspLanguage(host) === "ru"
   ) {
     return value;
   }
 
   return value
     .replace(
-      H47E_I18N_PATTERN,
-      phrase => H47E_I18N[phrase] || phrase
+      NSP_I18N_PATTERN,
+      phrase => NSP_I18N[phrase] || phrase
     )
     .replace(
       /(\d)\s+с(?=$|[\s•,;])/gu,
@@ -211,22 +211,22 @@ function h47eTranslate(host, value) {
 }
 
 
-function h47eConfirm(host, message) {
+function nspConfirm(host, message) {
   return globalThis.confirm(
-    h47eTranslate(host, message)
+    nspTranslate(host, message)
   );
 }
 
 
-function h47ePrompt(host, message, value) {
+function nspPrompt(host, message, value) {
   return globalThis.prompt(
-    h47eTranslate(host, message),
+    nspTranslate(host, message),
     value
   );
 }
 
 
-function h47eTranslateNode(host, node) {
+function nspTranslateNode(host, node) {
   if (!node) return;
 
   if (node.nodeType === 3) {
@@ -253,12 +253,12 @@ function h47eTranslateNode(host, node) {
     ) {
       const name = host.config.name;
 
-      translated = name + h47eTranslate(
+      translated = name + nspTranslate(
         host,
         original.slice(name.length)
       );
     } else {
-      translated = h47eTranslate(host, original);
+      translated = nspTranslate(host, original);
     }
 
     if (translated !== original) {
@@ -269,37 +269,37 @@ function h47eTranslateNode(host, node) {
   }
 
   for (const child of node.childNodes || []) {
-    h47eTranslateNode(host, child);
+    nspTranslateNode(host, child);
   }
 }
 
 
-function h47eStopLocale(host) {
+function nspStopLocale(host) {
   host.localeObserver?.disconnect();
   host.localeObserver = null;
 }
 
 
-function h47eStartLocale(host) {
-  h47eStopLocale(host);
+function nspStartLocale(host) {
+  nspStopLocale(host);
 
   if (
-    h47eLanguage(host) !== "en" ||
+    nspLanguage(host) !== "en" ||
     !host.shadowRoot
   ) return;
 
-  h47eTranslateNode(host, host.shadowRoot);
+  nspTranslateNode(host, host.shadowRoot);
 
   if (!host.isConnected) return;
 
   host.localeObserver = new MutationObserver(records => {
     for (const record of records) {
       if (record.type === "characterData") {
-        h47eTranslateNode(host, record.target);
+        nspTranslateNode(host, record.target);
       }
 
       for (const node of record.addedNodes || []) {
-        h47eTranslateNode(host, node);
+        nspTranslateNode(host, node);
       }
     }
   });
@@ -311,9 +311,37 @@ function h47eStartLocale(host) {
   });
 }
 
+
+// Preserve archives created before version 1.6.0.
+function nspStorageKey(key) {
+  try {
+    if (localStorage.getItem(key) !== null) {
+      return key;
+    }
+
+    const legacy = key.replace(
+      /^nspanel-/, "h47e-"
+    );
+
+    if (legacy === key) return key;
+
+    const value = localStorage.getItem(legacy);
+
+    if (value !== null) {
+      try {
+        localStorage.setItem(key, value);
+      } catch {
+        return legacy;
+      }
+    }
+  } catch {}
+
+  return key;
+}
+
 // Module: 01-core.js
 
-class H47ENSPPerformance extends HTMLElement {
+class NSPanelPerformance extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({mode: "open"});
@@ -455,7 +483,7 @@ class H47ENSPPerformance extends HTMLElement {
       </style>
 
       <ha-card>
-        <h2>H47E Performance Monitor</h2>
+        <h2>NSPanel Performance Monitor</h2>
         <div class="muted" id="subtitle"></div>
 
         <div class="grid">
@@ -513,7 +541,7 @@ class H47ENSPPerformance extends HTMLElement {
 
     this.put(
       "subtitle",
-      "NSPanel • H47E " + this.config.release
+      "NSPanel • Blueprint " + this.config.release
     );
 
     this.$("refresh").onclick = () => this.refresh();
@@ -521,17 +549,17 @@ class H47ENSPPerformance extends HTMLElement {
 
     this.$("test_pages").onclick = () =>
       this.runScript(
-        "H47E NSPanel Performance Test",
+        "NSPanel Performance Test",
         this.config.page_test
       );
 
     this.$("test_buttons").onclick = () => {
-      if (!h47eConfirm(this, "Тест будет переключать свет прихожей. Запустить?")) {
+      if (!nspConfirm(this, "Тест будет переключать освещение. Запустить?")) {
         return;
       }
 
       this.runScript(
-        "H47E NSPanel Hardware Buttons Test",
+        "NSPanel Hardware Buttons Test",
         this.config.button_test
       );
     };
@@ -862,7 +890,7 @@ class H47ENSPPerformance extends HTMLElement {
     const a = document.createElement("a");
 
     a.href = url;
-    a.download = "H47E-NSPanel-performance-" +
+    a.download = "NSPanel-performance-" +
       this.config.release + ".json";
 
     a.click();
@@ -871,16 +899,16 @@ class H47ENSPPerformance extends HTMLElement {
   }
 }
 
-if (!customElements.get("h47e-nspanel-performance")) {
+if (!customElements.get("nspanel-performance")) {
   customElements.define(
-    "h47e-nspanel-performance",
-    H47ENSPPerformance
+    "nspanel-performance",
+    NSPanelPerformance
   );
 }
 
 // Module: 02-history-tests.js
 
-class H47ENSPPerformanceV11 extends H47ENSPPerformance {
+class NSPanelPerformanceV11 extends NSPanelPerformance {
 
   build() {
     super.build();
@@ -891,7 +919,7 @@ class H47ENSPPerformanceV11 extends H47ENSPPerformance {
     this.baseline = null;
 
     this.storageKey =
-      "h47e-performance-baseline-" + this.config.item_id;
+      nspStorageKey("nspanel-performance-baseline-" + this.config.item_id);
 
     try {
       this.baseline = JSON.parse(
@@ -1073,9 +1101,9 @@ class H47ENSPPerformanceV11 extends H47ENSPPerformance {
     card.insertBefore(extra, headings[2]);
 
     this.$("full_test").onclick = () => {
-      if (h47eConfirm(this, 
+      if (nspConfirm(this,
         "Полный тест переключает страницы панели " +
-        "и освещение прихожей. Продолжить?"
+        "и освещение. Продолжить?"
       )) this.runTests(["pages", "buttons"]);
     };
 
@@ -1445,8 +1473,8 @@ class H47ENSPPerformanceV11 extends H47ENSPPerformance {
 
   scriptId(kind) {
     const name = kind === "pages"
-      ? "H47E NSPanel Performance Test"
-      : "H47E NSPanel Hardware Buttons Test";
+      ? "NSPanel Performance Test"
+      : "NSPanel Hardware Buttons Test";
 
     const configured = kind === "pages"
       ? this.config.page_test
@@ -1478,7 +1506,7 @@ class H47ENSPPerformanceV11 extends H47ENSPPerformance {
   }
 
   async runScript(name) {
-    const kind = name === "H47E NSPanel Performance Test"
+    const kind = name === "NSPanel Performance Test"
       ? "pages" : "buttons";
 
     await this.runTests([kind]);
@@ -1536,22 +1564,22 @@ class H47ENSPPerformanceV11 extends H47ENSPPerformance {
   }
 }
 
-if (!customElements.get("h47e-nspanel-performance-v11")) {
+if (!customElements.get("nspanel-performance-v11")) {
   customElements.define(
-    "h47e-nspanel-performance-v11",
-    H47ENSPPerformanceV11
+    "nspanel-performance-v11",
+    NSPanelPerformanceV11
   );
 }
 
 // Module: 03-archive.js
 
-class H47ENSPPerformanceV12 extends H47ENSPPerformanceV11 {
+class NSPanelPerformanceV12 extends NSPanelPerformanceV11 {
 
   build() {
     super.build();
 
     this.archiveKey =
-      "h47e-performance-archive-v1-" + this.config.item_id;
+      nspStorageKey("nspanel-performance-archive-v1-" + this.config.item_id);
 
     this.archiveRows = [];
     this.archiveMessage = "";
@@ -1832,7 +1860,7 @@ class H47ENSPPerformanceV12 extends H47ENSPPerformanceV11 {
       let version = file.name.match(/\d+\.\d+\.\d+/)?.[0];
 
       if (rows.some(r => !this.validVersion(r?.version))) {
-        version = h47ePrompt(this, 
+        version = nspPrompt(this,
           "Версия Blueprint импортируемого отчёта:",
           version || ""
         );
@@ -2029,7 +2057,7 @@ class H47ENSPPerformanceV12 extends H47ENSPPerformanceV11 {
     a.href = url;
 
     a.download =
-      "H47E-NSPanel-archive-" +
+      "NSPanel-archive-" +
       new Date().toISOString().slice(0, 10) +
       ".json";
 
@@ -2039,16 +2067,16 @@ class H47ENSPPerformanceV12 extends H47ENSPPerformanceV11 {
   }
 }
 
-if (!customElements.get("h47e-nspanel-performance-v12")) {
+if (!customElements.get("nspanel-performance-v12")) {
   customElements.define(
-    "h47e-nspanel-performance-v12",
-    H47ENSPPerformanceV12
+    "nspanel-performance-v12",
+    NSPanelPerformanceV12
   );
 }
 
 // Module: 04-rtt.js
 
-class H47ENSPPerformanceV13 extends H47ENSPPerformanceV12 {
+class NSPanelPerformanceV13 extends NSPanelPerformanceV12 {
 
   build() {
     super.build();
@@ -2057,7 +2085,7 @@ class H47ENSPPerformanceV13 extends H47ENSPPerformanceV12 {
     this.rttPending = null;
 
     this.rttKey =
-      "h47e-performance-rtt-" + this.config.item_id;
+      nspStorageKey("nspanel-performance-rtt-" + this.config.item_id);
 
     try {
       this.rttSessions = JSON.parse(
@@ -2126,7 +2154,7 @@ class H47ENSPPerformanceV13 extends H47ENSPPerformanceV12 {
     card.insertBefore(section, this.$("status"));
 
     this.$("rtt_start").onclick = () => {
-      if (h47eConfirm(this, 
+      if (nspConfirm(this,
         "Панель будет переключать страницы. " +
         "Во время теста не пользуйся экраном."
       )) {
@@ -2574,7 +2602,7 @@ class H47ENSPPerformanceV13 extends H47ENSPPerformanceV12 {
     a.href = url;
 
     a.download =
-      "H47E-NSPanel-RTT-" +
+      "NSPanel-RTT-" +
       this.config.release + "-" +
       new Date().toISOString().slice(0, 10) +
       ".json";
@@ -2585,16 +2613,16 @@ class H47ENSPPerformanceV13 extends H47ENSPPerformanceV12 {
   }
 }
 
-if (!customElements.get("h47e-nspanel-performance-v13")) {
+if (!customElements.get("nspanel-performance-v13")) {
   customElements.define(
-    "h47e-nspanel-performance-v13",
-    H47ENSPPerformanceV13
+    "nspanel-performance-v13",
+    NSPanelPerformanceV13
   );
 }
 
 // Module: 05-panels.js
 
-class H47ENSPPerformanceV14Panel extends H47ENSPPerformanceV13 {
+class NSPanelPerformanceV14Panel extends NSPanelPerformanceV13 {
 
   build() {
     super.build();
@@ -2722,7 +2750,7 @@ class H47ENSPPerformanceV14Panel extends H47ENSPPerformanceV13 {
 }
 
 
-class H47ENSPPerformanceV14 extends HTMLElement {
+class NSPanelPerformanceV14 extends HTMLElement {
 
   constructor() {
     super();
@@ -2898,7 +2926,7 @@ class H47ENSPPerformanceV14 extends HTMLElement {
       </style>
 
       <ha-card>
-        <h2>H47E NSPanel Monitor 1.4</h2>
+        <h2>NSPanel Performance Monitor 1.4</h2>
 
         <div class="controls">
           <div class="field">
@@ -3001,7 +3029,7 @@ class H47ENSPPerformanceV14 extends HTMLElement {
     this.selectedId = id;
 
     const child = document.createElement(
-      "h47e-nspanel-performance-v14-panel"
+      "nspanel-performance-v14-panel"
     );
 
     child.setConfig({
@@ -3029,7 +3057,7 @@ class H47ENSPPerformanceV14 extends HTMLElement {
           String(e.original_name || "").toLowerCase() ===
             originalName.toLowerCase()
         )
-      )?.entity_id || "sensor.h47e_not_available";
+      )?.entity_id || "sensor.nspanel_monitor_not_available";
 
     return {
       heap: find("_free_heap", "Free Heap"),
@@ -3062,7 +3090,7 @@ class H47ENSPPerformanceV14 extends HTMLElement {
 
   discoverySince(itemId, release) {
     const key =
-      "h47e-discovery-since-" + itemId + "-" + release;
+      nspStorageKey("nspanel-discovery-since-" + itemId + "-" + release);
 
     const now = new Date().toISOString();
 
@@ -3303,7 +3331,7 @@ class H47ENSPPerformanceV14 extends HTMLElement {
       try {
         sessions = JSON.parse(
           localStorage.getItem(
-            "h47e-performance-rtt-" + p.item_id
+            nspStorageKey("nspanel-performance-rtt-" + p.item_id)
           ) || "[]"
         );
       } catch {}
@@ -3349,31 +3377,31 @@ class H47ENSPPerformanceV14 extends HTMLElement {
   }
 }
 
-if (!customElements.get("h47e-nspanel-performance-v14-panel")) {
+if (!customElements.get("nspanel-performance-v14-panel")) {
   customElements.define(
-    "h47e-nspanel-performance-v14-panel",
-    H47ENSPPerformanceV14Panel
+    "nspanel-performance-v14-panel",
+    NSPanelPerformanceV14Panel
   );
 }
 
-if (!customElements.get("h47e-nspanel-performance-v14")) {
+if (!customElements.get("nspanel-performance-v14")) {
   customElements.define(
-    "h47e-nspanel-performance-v14",
-    H47ENSPPerformanceV14
+    "nspanel-performance-v14",
+    NSPanelPerformanceV14
   );
 }
 
 // Module: 06-statistics.js
 
-class H47ENSPPerformanceV15Panel extends H47ENSPPerformanceV14Panel {
+class NSPanelPerformanceV15Panel extends NSPanelPerformanceV14Panel {
 
   connectedCallback() {
     super.connectedCallback();
-    h47eStartLocale(this);
+    nspStartLocale(this);
   }
 
   disconnectedCallback() {
-    h47eStopLocale(this);
+    nspStopLocale(this);
     super.disconnectedCallback();
   }
 
@@ -3382,7 +3410,7 @@ class H47ENSPPerformanceV15Panel extends H47ENSPPerformanceV14Panel {
     super.build();
 
     this.sourceKey =
-      "h47e-performance-source-" + this.config.item_id;
+      nspStorageKey("nspanel-performance-source-" + this.config.item_id);
 
     let source = "archive";
 
@@ -3438,12 +3466,12 @@ class H47ENSPPerformanceV15Panel extends H47ENSPPerformanceV14Panel {
     this.put(
       "subtitle",
       this.config.name +
-      " • Monitor 1.5.0 • Blueprint " +
+      " • Monitor 1.6.1 • Blueprint " +
       this.config.release
     );
 
     this.renderSelectedStats();
-    h47eStartLocale(this);
+    nspStartLocale(this);
   }
 
   latestRTT() {
@@ -3509,9 +3537,9 @@ class H47ENSPPerformanceV15Panel extends H47ENSPPerformanceV14Panel {
     try {
       this.report = rows;
 
-      H47ENSPPerformance.prototype.renderStats.call(this);
+      NSPanelPerformance.prototype.renderStats.call(this);
 
-      H47ENSPPerformanceV11.prototype
+      NSPanelPerformanceV11.prototype
         .renderComparison.call(this);
 
     } finally {
@@ -3560,14 +3588,14 @@ class H47ENSPPerformanceV15Panel extends H47ENSPPerformanceV14Panel {
 }
 
 
-class H47ENSPPerformanceV15 extends H47ENSPPerformanceV14 {
+class NSPanelPerformanceV15 extends NSPanelPerformanceV14 {
 
   connectedCallback() {
-    h47eStartLocale(this);
+    nspStartLocale(this);
   }
 
   disconnectedCallback() {
-    h47eStopLocale(this);
+    nspStopLocale(this);
   }
 
 
@@ -3577,10 +3605,10 @@ class H47ENSPPerformanceV15 extends H47ENSPPerformanceV14 {
     const title = this.shadowRoot.querySelector("h2");
 
     if (title) {
-      title.textContent = "H47E NSPanel Monitor 1.5.0";
+      title.textContent = "NSPanel Performance Monitor 1.6.1";
     }
 
-    h47eStartLocale(this);
+    nspStartLocale(this);
   }
 
   selectPanel(id) {
@@ -3603,7 +3631,7 @@ class H47ENSPPerformanceV15 extends H47ENSPPerformanceV14 {
     this.selectedId = id;
 
     const child = document.createElement(
-      "h47e-nspanel-performance-v15-panel"
+      "nspanel-performance-monitor-panel"
     );
 
     child.setConfig({
@@ -3625,16 +3653,24 @@ class H47ENSPPerformanceV15 extends H47ENSPPerformanceV14 {
 }
 
 
-if (!customElements.get("h47e-nspanel-performance-v15-panel")) {
+if (!customElements.get("nspanel-performance-monitor-panel")) {
   customElements.define(
-    "h47e-nspanel-performance-v15-panel",
-    H47ENSPPerformanceV15Panel
+    "nspanel-performance-monitor-panel",
+    NSPanelPerformanceV15Panel
   );
 }
+
+if (!customElements.get("nspanel-performance-monitor")) {
+  customElements.define(
+    "nspanel-performance-monitor",
+    NSPanelPerformanceV15
+  );
+}
+
 
 if (!customElements.get("h47e-nspanel-performance-v15")) {
   customElements.define(
     "h47e-nspanel-performance-v15",
-    H47ENSPPerformanceV15
+    class extends NSPanelPerformanceV15 {}
   );
 }
