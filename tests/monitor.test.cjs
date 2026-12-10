@@ -963,3 +963,133 @@ console.log("\nRC4 DEVICE SELECTION TESTS PASSED");
   console.log("PASS archive compatibility");
   console.log("ALL TRACE ACCOUNTING TESTS PASSED");
 }
+
+// INIT CAPTURE TESTS
+{
+  const capture = context.nspInitResult;
+
+  assert.equal(typeof capture, "function");
+
+  const profile = {
+    panel_device_id: "test-device",
+    panel_service_prefix: "test"
+  };
+
+  const parse = () => ({
+    status: "finished",
+    duration_ms: 1264,
+    api_calls: 94,
+    api_calls_inferred: 0,
+    api_calls_estimated: 94,
+    errors: 0
+  });
+
+  const fixture = ({
+    device = "test-device",
+    step = "reload",
+    prefix = "test",
+    finish = true,
+    end = true
+  } = {}) => ({
+    timestamp: {
+      start: "2026-12-10T16:30:00Z",
+      finish: finish
+        ? "2026-12-10T16:30:01Z"
+        : null
+    },
+    trace: {
+      trigger: [{
+        changed_variables: {
+          trigger: {
+            event: {
+              data: {
+                type: "boot",
+                step,
+                device_id: device
+              }
+            }
+          }
+        }
+      }],
+      batch: Array.from({length: 9}, () => ({
+        result: {
+          params: {
+            domain: "esphome",
+            service: prefix + "_api_subscribe_batch"
+          }
+        }
+      })),
+      end: end ? [{
+        result: {
+          params: {
+            domain: "esphome",
+            service: prefix + "_api_subscribe_end",
+            service_data: {count: 72}
+          }
+        }
+      }] : []
+    }
+  });
+
+  const result = capture(fixture(), profile, parse);
+
+  assert.equal(result.expected, 72);
+  assert.equal(result.batch, 9);
+  assert.equal(result.mode, "batch");
+  assert.equal(result.row.duration_ms, 1264);
+
+  console.log("PASS initialization trace captured");
+
+  for (const options of [
+    {device: "wrong-device"},
+    {prefix: "wrong-panel"},
+    {step: "start"},
+    {finish: false},
+    {end: false}
+  ]) {
+    assert.equal(
+      capture(fixture(options), profile, parse),
+      null
+    );
+  }
+
+  assert.equal(
+    capture(fixture(), profile, () => ({
+      ...parse(),
+      errors: 1
+    })),
+    null
+  );
+
+  assert.equal(
+    capture(fixture(), profile, () => ({
+      ...parse(),
+      status: "error"
+    })),
+    null
+  );
+
+  console.log("PASS unrelated and failed traces rejected");
+
+  const proto = registry.get(
+    "nspanel-performance-monitor-panel"
+  ).prototype;
+
+  const key = (item_id, release) =>
+    proto.initStorageKey.call({
+      config: {item_id, release}
+    });
+
+  assert.notEqual(
+    key("panel-a", "9.2.5"),
+    key("panel-b", "9.2.5")
+  );
+
+  assert.notEqual(
+    key("panel-a", "9.2.5"),
+    key("panel-a", "9.2.6")
+  );
+
+  console.log("PASS panel and version isolation");
+  console.log("ALL INIT CAPTURE TESTS PASSED");
+}

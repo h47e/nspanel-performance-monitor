@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.7.1-rc.2
+
+- Built-in NSPanel initialization benchmark.
+- Direct settings refresh without automation reload.
+- Automatic capture of initialization traces.
+- Separate results for each panel and Blueprint version.
+- Automatic archive integration.
+- Prevent concurrent performance tests.
+- Russian and English interface translations.
+- Initialization capture regression tests.
+
+Known limitations:
+
+- Measures Blueprint execution, not full device boot.
+- Results are stored in the browser.
+- Requires a compatible NSPanel Easy firmware.
+
 ## 1.7.1-rc.1
 
 - Correct subscription counts in truncated traces.

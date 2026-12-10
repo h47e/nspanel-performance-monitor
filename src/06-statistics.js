@@ -1,3 +1,74 @@
+
+// Accept only a completed initialization of the selected panel.
+function nspInitResult(raw, profile, parse) {
+  const t = raw?.timestamp ? raw : raw?.trace;
+
+  if (!t?.timestamp?.finish) return null;
+
+  const steps = Object.values(t.trace || {}).flat();
+
+  const event = steps.find(
+    step => step.changed_variables?.trigger
+  )?.changed_variables?.trigger?.event?.data;
+
+  if (
+    event?.type !== "boot" ||
+    event.step !== "reload" ||
+    event.device_id !== profile.panel_device_id
+  ) return null;
+
+  const calls = steps
+    .map(step => step.result?.params)
+    .filter(p => p?.domain === "esphome");
+
+  const prefix = profile.panel_service_prefix;
+
+  const endings = calls.filter(p =>
+    p.service === prefix + "_api_subscribe_end"
+  );
+
+  if (endings.length !== 1) return null;
+
+  const row = parse(raw);
+
+  if (
+    !row ||
+    row.status !== "finished" ||
+    row.errors ||
+    !Number.isFinite(row.duration_ms) ||
+    row.duration_ms < 0
+  ) return null;
+
+  const count = endings[0].service_data?.count;
+
+  if (
+    count === null ||
+    count === undefined ||
+    count === ""
+  ) return null;
+
+  const expected = Number(count);
+
+  if (!Number.isSafeInteger(expected) || expected < 0)
+    return null;
+
+  const legacy = calls.filter(p =>
+    p.service === prefix + "_api_subscribe"
+  ).length;
+
+  const batch = calls.filter(p =>
+    p.service === prefix + "_api_subscribe_batch"
+  ).length;
+
+  return {
+    row,
+    expected,
+    mode: batch && legacy ? "mixed" :
+      batch ? "batch" : legacy ? "legacy" : "none",
+    batch
+  };
+}
+
 class NSPanelPerformanceV15Panel extends NSPanelPerformanceV14Panel {
 
   connectedCallback() {
@@ -71,12 +142,317 @@ class NSPanelPerformanceV15Panel extends NSPanelPerformanceV14Panel {
     this.put(
       "subtitle",
       this.config.name +
-      " • Monitor 1.7.1 RC1 • Blueprint " +
+      " • Monitor 1.7.1 RC2 • Blueprint " +
       this.config.release
     );
 
+    this.buildInitTest();
     this.renderSelectedStats();
     nspStartLocale(this);
+  }
+
+
+  initAvailable() {
+    const prefix = this.config?.panel_service_prefix;
+
+    return Boolean(
+      prefix &&
+      this.config.panel_device_id &&
+      this.config.item_id &&
+      this.validVersion(this.config.release) &&
+      this.config.allow_rtt !== false &&
+      this._hass?.services?.esphome?.[
+        prefix + "_component_val"
+      ]
+    );
+  }
+
+  updateTestButtons() {
+    super.updateTestButtons();
+
+    const button = this.$("init_start");
+
+    if (button) {
+      button.disabled =
+        !this.initAvailable() ||
+        this.initBusy ||
+        this.testRunning ||
+        this.rttBusy ||
+        this.scriptsActive();
+    }
+  }
+
+  initStorageKey() {
+    return "nspanel-performance-init-v1-" +
+      this.config.item_id + "-" +
+      this.config.release;
+  }
+
+  buildInitTest() {
+    const section = document.createElement("div");
+    section.className = "section";
+
+    section.innerHTML = `
+      <h3>Тест инициализации</h3>
+
+      <div class="grid">
+        <div class="metric">
+          <div class="muted">Время обработки</div>
+          <div class="value" id="init_duration">—</div>
+        </div>
+
+        <div class="metric">
+          <div class="muted">Подписок</div>
+          <div class="value" id="init_bindings">—</div>
+        </div>
+
+        <div class="metric">
+          <div class="muted">Вызовы ESPHome</div>
+          <div class="value" id="init_calls">—</div>
+        </div>
+
+        <div class="metric">
+          <div class="muted">Ошибки</div>
+          <div class="value" id="init_errors">—</div>
+        </div>
+      </div>
+
+      <button id="init_start" style="width:100%">
+        Запустить тест инициализации
+      </button>
+
+      <div class="muted" id="init_details"
+           style="padding-top:10px"></div>
+
+      <div class="muted" id="init_status"
+           style="padding-top:8px">
+        Тест не запущен
+      </div>
+    `;
+
+    const card = this.shadowRoot.querySelector("ha-card");
+
+    const controls = this.$("test_pages")
+      ?.closest(".buttons");
+
+    if (controls) controls.after(section);
+    else card.append(section);
+
+    this.$("init_start").onclick =
+      () => this.runInitTest();
+
+    try {
+      const result = JSON.parse(
+        localStorage.getItem(this.initStorageKey())
+      );
+
+      if (
+        result?.version === this.config.release &&
+        Number.isFinite(result.duration_ms)
+      ) {
+        this.renderInitResult(result);
+        this.put("init_status", "Последний тест");
+      }
+    } catch {}
+
+    this.updateTestButtons();
+  }
+
+  renderInitResult(r) {
+    this.put("init_duration",
+      (r.duration_ms / 1000).toFixed(3) + " с"
+    );
+
+    this.put("init_bindings", r.expected);
+
+    this.put("init_calls",
+      r.inferred ? "≈" + r.estimated :
+      r.limited ? "≥" + r.observed :
+      r.observed
+    );
+
+    this.put("init_errors", r.errors);
+
+    const modes = {
+      batch: "Пакетный API",
+      legacy: "Обычный API",
+      mixed: "Смешанный режим",
+      none: "Нет подписок"
+    };
+
+    this.put(
+      "init_details",
+      "Blueprint " + r.version +
+      " • " + (modes[r.mode] || "—") +
+      " • В трассировках: " + r.observed +
+      " • Восстановлено: " + r.inferred +
+      " • " + new Date(r.start).toLocaleString()
+    );
+  }
+
+  async runInitTest() {
+    if (
+      !this.initAvailable() ||
+      this.initBusy ||
+      this.testRunning ||
+      this.rttBusy ||
+      this.scriptsActive()
+    ) return;
+
+    if (!nspConfirm(this,
+      "Панель повторно запросит настройки. Продолжить?"
+    )) return;
+
+    this.initBusy = true;
+    this.testRunning = true;
+    this.updateTestButtons();
+
+    const profile = this.config;
+    const ha = this._hass;
+
+    const base = {
+      domain: "automation",
+      item_id: profile.item_id
+    };
+
+    const getList = () => ha.callWS({
+      type: "trace/list",
+      ...base
+    });
+
+    try {
+      this.put("init_status",
+        "Подготовка теста инициализации"
+      );
+
+      const previous = new Set(
+        (await getList()).map(r => r.run_id)
+      );
+
+      if (!this.isConnected || this.config !== profile)
+        return;
+
+      await ha.callService(
+        "esphome",
+        profile.panel_service_prefix + "_component_val",
+        {
+          page: "mem",
+          id: "settings_stale",
+          val: 1
+        }
+      );
+
+      const deadline = Date.now() + 60000;
+
+      this.put("init_status",
+        "Ожидание инициализации панели"
+      );
+
+      while (Date.now() < deadline) {
+        await this.sleep(500);
+
+        if (!this.isConnected ||
+            this.config !== profile) return;
+
+        const list = await getList();
+
+        for (const entry of list) {
+          if (previous.has(entry.run_id)) continue;
+
+          let raw;
+
+          try {
+            raw = await ha.callWS({
+              type: "trace/get",
+              ...base,
+              run_id: entry.run_id
+            });
+          } catch {
+            continue;
+          }
+
+          if (!this.isConnected ||
+              this.config !== profile) return;
+
+          const captured = nspInitResult(
+            raw,
+            profile,
+            value => this.parseTrace(value)
+          );
+
+          if (!captured) {
+            const trace = raw.timestamp ? raw : raw.trace;
+
+            if (trace?.timestamp?.finish) {
+              previous.add(entry.run_id);
+            }
+
+            continue;
+          }
+
+          const row = captured.row;
+
+          const result = {
+            version: profile.release,
+            start: row.start,
+            run_id: row.run_id,
+            duration_ms: row.duration_ms,
+            expected: captured.expected,
+            mode: captured.mode,
+            batch: captured.batch,
+            observed: row.api_calls,
+            inferred: row.api_calls_inferred,
+            estimated: row.api_calls_estimated,
+            limited: row.api_trace_limited,
+            errors: row.errors
+          };
+
+          this.renderInitResult(result);
+
+          let saved = true;
+
+          try {
+            localStorage.setItem(
+              this.initStorageKey(),
+              JSON.stringify(result)
+            );
+          } catch {
+            saved = false;
+          }
+
+          const archived = this.normalizeArchiveRow(
+            row, profile.release
+          );
+
+          if (archived) {
+            this.mergeArchive([archived]);
+            this.renderSelectedStats();
+          }
+
+          this.put(
+            "init_status",
+            saved
+              ? "Тест инициализации завершён"
+              : "Тест завершён. Ошибка сохранения"
+          );
+
+          return;
+        }
+      }
+
+      this.put("init_status",
+        "Трассировка инициализации не найдена"
+      );
+
+    } catch (error) {
+      this.put("init_status",
+        "Ошибка API: " + error.message
+      );
+    } finally {
+      this.initBusy = false;
+      this.testRunning = false;
+      this.updateTestButtons();
+    }
   }
 
   latestRTT() {
@@ -295,7 +671,7 @@ class NSPanelPerformanceV15 extends NSPanelPerformanceV14 {
     const title = this.shadowRoot.querySelector("h2");
 
     if (title) {
-      title.textContent = "NSPanel Performance Monitor 1.7.1 RC1";
+      title.textContent = "NSPanel Performance Monitor 1.7.1 RC2";
     }
 
     nspStartLocale(this);

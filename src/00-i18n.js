@@ -1,5 +1,20 @@
 const NSP_I18N = Object.fromEntries(`
 Инициализация|Initialization
+Тест инициализации|Initialization test
+Запустить тест инициализации|Run initialization test
+Время обработки|Processing time
+Подписок|Subscriptions
+Последний тест|Last test
+Пакетный API|Batch API
+Обычный API|Legacy API
+Смешанный режим|Mixed mode
+Нет подписок|No subscriptions
+Панель повторно запросит настройки. Продолжить?|The panel will request its settings again. Continue?
+Подготовка теста инициализации|Preparing initialization test
+Ожидание инициализации панели|Waiting for panel initialization
+Тест инициализации завершён|Initialization test completed
+Трассировка инициализации не найдена|Initialization trace not found
+Тест завершён. Ошибка сохранения|Test completed. Storage error
 Главная|Home
 Датчики|Sensors
 Погода|Weather
