@@ -122,4 +122,8 @@ For Home Assistant 2026.11 and later:
 For older Home Assistant versions, use HACS
 and add the repository as a custom Dashboard repository.
 
-Marketplace installation is pending validation.
+Marketplace installation has been verified
+with Home Assistant 2026.12.
+
+Multi-panel operation with multiple physical devices
+and legacy HACS installation require further testing.

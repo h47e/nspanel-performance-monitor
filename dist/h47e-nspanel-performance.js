@@ -1,4 +1,4 @@
-// H47E Performance Monitor 1.5 RC4
+// H47E Performance Monitor 1.5.0
 // Generated file. Edit src/ instead.
 
 // Module: 00-i18n.js
@@ -3438,7 +3438,7 @@ class H47ENSPPerformanceV15Panel extends H47ENSPPerformanceV14Panel {
     this.put(
       "subtitle",
       this.config.name +
-      " • Monitor 1.5 RC4 • Blueprint " +
+      " • Monitor 1.5.0 • Blueprint " +
       this.config.release
     );
 
@@ -3577,7 +3577,7 @@ class H47ENSPPerformanceV15 extends H47ENSPPerformanceV14 {
     const title = this.shadowRoot.querySelector("h2");
 
     if (title) {
-      title.textContent = "H47E NSPanel Monitor 1.5 RC4";
+      title.textContent = "H47E NSPanel Monitor 1.5.0";
     }
 
     h47eStartLocale(this);

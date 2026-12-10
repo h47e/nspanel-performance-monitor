@@ -27,7 +27,7 @@ for name in modules:
     )
 
 bundle = (
-    "// H47E Performance Monitor 1.5 RC4\n"
+    "// H47E Performance Monitor 1.5.0\n"
     "// Generated file. Edit src/ instead.\n\n"
     + "\n\n".join(parts)
     + "\n"

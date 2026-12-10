@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.5.0 - 2026-12-10
+
+First stable release.
+
+- Verified Home Assistant Marketplace installation.
+- Verified release asset SHA256.
+- Local performance archives.
+- Page transition RTT measurements.
+- Multiple panel profiles.
+- English and Russian interfaces.
+- Automated build and regression tests.
+
+Known limitations:
+
+- Browser-based archive storage.
+- No continuous server-side collector.
+- RTT does not measure complete display rendering.
+- Multiple physical panels require further testing.
+
 ## 1.5.0-rc.4
 
 - Release preparation.
