@@ -24,7 +24,7 @@ Since version 1.7.0, compatible panels, their automations, Blueprint versions an
 - Diagnostic sensors exposed by the firmware for ESP32 metrics; Recorder history for historical charts.
 - Automatic discovery expects a compatible `nspanel_easy_blueprint.yaml` and an unambiguous automation/device binding. The folder name is not important.
 
-Tested with Home Assistant 2026.12, one physical NSPanel, Blueprint 9.2.3 and the [H47E NSPanel Easy modification](https://github.com/h47e/H47E-NSPanel-Easy). Compatibility with other firmware layouts and multiple physical panels has not yet been fully validated.
+Tested with Home Assistant 2026.12, one physical NSPanel, Blueprint 9.2.3 and 9.2.5, and the [H47E NSPanel Easy modification](https://github.com/h47e/H47E-NSPanel-Easy). Compatibility with other firmware layouts and multiple physical panels has not yet been fully validated.
 
 ## Installation through Home Assistant Marketplace
 
@@ -123,6 +123,26 @@ The Blueprint duration is Home Assistant automation processing time. RTT is page
 
 Page tests change the display. Optional indicator tests can toggle real lights; they still require a configured external script.
 
+### Initialization benchmark
+
+Click **Run initialization test** to request the selected
+panel's settings again and capture the resulting trace.
+No automation reload or browser console is required.
+
+The monitor shows processing duration, expected subscription
+count, ESPHome calls and trace errors. The last result is
+stored separately for each panel and Blueprint version.
+
+The API count may include:
+
+- Observed calls recorded in the trace.
+- Inferred calls reconstructed from subscription counters.
+- An approximation (≈) or lower bound (≥) when required.
+
+The benchmark requires compatible firmware and enabled
+performance tests (`allow_rtt`). It does not measure
+the complete ESP32 boot or display rendering time.
+
 ## Troubleshooting
 
 | Symptom | What to check |
@@ -152,7 +172,7 @@ Marketplace can append a version query parameter. Do not register a development 
 4. Add the following resource as **JavaScript Module**:
 
 ```text
-/local/nspanel-performance/nspanel-performance-monitor.js?v=1.7.0
+/local/nspanel-performance/nspanel-performance-monitor.js?v=1.7.1
 ```
 
 5. Reload the browser and add the card as described above.

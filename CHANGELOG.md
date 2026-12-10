@@ -1,5 +1,29 @@
 # Changelog
 
+## 1.7.1
+
+- Built-in initialization benchmark.
+- Automatic capture of initialization traces.
+- Separate results for each panel and Blueprint version.
+- Correct accounting for truncated subscription traces.
+- Separate observed and inferred API calls.
+- Backward-compatible performance archives.
+- Russian and English documentation updated.
+
+Validation:
+
+- Tested with Blueprint 9.2.5.
+- Legacy and batch subscription modes verified.
+- Marketplace upgrade tested.
+
+Known limitations:
+
+- Initialization duration measures Blueprint execution.
+- Inferred call counts are estimates.
+- Other truncated actions may remain unaccounted for.
+- Results are stored in the browser.
+- Multiple physical panels require further testing.
+
 ## 1.7.1-rc.2
 
 - Built-in NSPanel initialization benchmark.

@@ -142,7 +142,7 @@ class NSPanelPerformanceV15Panel extends NSPanelPerformanceV14Panel {
     this.put(
       "subtitle",
       this.config.name +
-      " • Monitor 1.7.1 RC2 • Blueprint " +
+      " • Monitor 1.7.1 • Blueprint " +
       this.config.release
     );
 
@@ -671,7 +671,7 @@ class NSPanelPerformanceV15 extends NSPanelPerformanceV14 {
     const title = this.shadowRoot.querySelector("h2");
 
     if (title) {
-      title.textContent = "NSPanel Performance Monitor 1.7.1 RC2";
+      title.textContent = "NSPanel Performance Monitor 1.7.1";
     }
 
     nspStartLocale(this);
