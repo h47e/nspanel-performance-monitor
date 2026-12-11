@@ -1,4 +1,4 @@
-// NSPanel Performance Monitor 1.8.0
+// NSPanel Performance Monitor 1.8.1 RC1
 // Generated file. Edit src/ instead.
 
 // Module: 00-i18n.js
@@ -263,7 +263,10 @@ RTT макс.|Max RTT
 
 
 function nspLanguage(host) {
-  const configured = host.config?.language || "auto";
+  const configured =
+    nspReadLanguage() ||
+    host.config?.language ||
+    "auto";
 
   if (configured === "auto") {
     const browserLanguage =
@@ -4015,13 +4018,14 @@ class NSPanelPerformanceV15Panel extends NSPanelPerformanceV14Panel {
     this.put(
       "subtitle",
       this.config.name +
-      " • Monitor 1.8.0 • Blueprint " +
+      " • Monitor 1.8.1 RC1 • Blueprint " +
       this.config.release
     );
 
     this.buildInitTest();
     nspBuildBenchmark(this);
     nspBuildBenchmarkArchive(this);
+    nspBuildNavigation(this);
     this.renderSelectedStats();
     nspStartLocale(this);
   }
@@ -4383,7 +4387,7 @@ class NSPanelPerformanceV15Panel extends NSPanelPerformanceV14Panel {
       this.lastInitProfile = {
         ...profiler.result(),
         blueprint: profile.release,
-        monitor: "1.8.0",
+        monitor: "1.8.1-rc.1",
         capture_error: this.initProfileError
       };
 
@@ -4643,9 +4647,10 @@ class NSPanelPerformanceV15 extends NSPanelPerformanceV14 {
     const title = this.shadowRoot.querySelector("h2");
 
     if (title) {
-      title.textContent = "NSPanel Performance Monitor 1.8.0";
+      title.textContent = "NSPanel Performance Monitor 1.8.1 RC1";
     }
 
+    nspBuildLanguageSelector(this);
     nspStartLocale(this);
   }
 
@@ -5536,7 +5541,7 @@ class NSPanelInitBenchmark {
     return {
       schema: 1,
       type: "init-benchmark",
-      monitor: "1.8.0",
+      monitor: "1.8.1-rc.1",
       panel: this.config.panel_service_prefix,
       blueprint: this.config.release,
       status: this.status,
@@ -7105,4 +7110,430 @@ function nspBenchmarkHistoryChart(panel, archive) {
   }, nspTranslate(panel, "мс"));
 
   return svg;
+}
+
+// Module: 10-navigation.js
+
+const NSP_NAV_TABS = [
+  ["overview", "Обзор", "Overview"],
+  ["initialization", "Инициализация", "Initialization"],
+  ["benchmark", "Тесты", "Benchmarks"],
+  ["archive", "Архив", "Archive"],
+  ["rtt", "RTT", "RTT"],
+  ["diagnostics", "ESP32", "ESP32"]
+];
+
+function nspNavigationKey(panel) {
+  return [
+    "nspanel-navigation-v1",
+    encodeURIComponent(panel.config.panel_device_id || ""),
+    encodeURIComponent(panel.config.item_id || "")
+  ].join(":");
+}
+
+function nspNavigationTab(value) {
+  return NSP_NAV_TABS.some(tab => tab[0] === value)
+    ? value
+    : "overview";
+}
+
+function nspBuildNavigation(panel) {
+  const root = panel.shadowRoot;
+  const card = root.querySelector("ha-card");
+
+  if (!card || root.querySelector("#nsp_navigation")) {
+    return;
+  }
+
+  const section = id => panel.$(id)?.closest(".section");
+
+  const nodes = {
+    source: panel.$("source_select")?.parentElement?.parentElement,
+    metrics: panel.$("boot")?.closest(".grid"),
+    pages: section("pages"),
+    diagnostics: section("diag_heap"),
+    history: section("history_graphs"),
+    comparison: section("comparison"),
+    fullTest: section("full_test"),
+    controls: panel.$("test_pages")?.closest(".buttons"),
+    initialization: section("init_duration"),
+    benchmark: panel.$("init_benchmark"),
+    benchmarkArchive: panel.$("benchmark_archive"),
+    performanceArchive: section("archive_count"),
+    rtt: section("rtt_avg")
+  };
+
+  const missing = Object.entries(nodes)
+    .filter(([, node]) => !node)
+    .map(([name]) => name);
+
+  if (missing.length) {
+    console.warn(
+      "[NSPanel Navigation] Missing elements:",
+      missing
+    );
+    return;
+  }
+
+  const controlsHeading =
+    nodes.controls.previousElementSibling;
+
+  const style = document.createElement("style");
+
+  style.textContent = `
+    #nsp_navigation {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 10px 0;
+      margin: 12px 0 16px;
+      border-bottom: 1px solid var(--divider-color);
+      background: var(
+        --ha-card-background,
+        var(--card-background-color)
+      );
+      scrollbar-width: thin;
+    }
+
+    #nsp_navigation button {
+      flex: 1 0 auto;
+      white-space: nowrap;
+      padding: 11px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+
+    #nsp_navigation button[aria-selected="true"] {
+      background: var(--primary-color, #039be5);
+      border-color: var(--primary-color, #039be5);
+      color: var(--text-primary-color, #fff);
+      font-weight: 600;
+    }
+
+    .nsp-tab-page[hidden] {
+      display: none !important;
+    }
+
+    .nsp-tab-page {
+      min-width: 0;
+    }
+
+    .nsp-tab-page > .section {
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 600px) {
+      #nsp_navigation button {
+        padding: 9px 12px;
+        font-size: 12px;
+      }
+
+      .nsp-tab-page {
+        overflow-x: auto;
+      }
+    }
+  `;
+
+  root.append(style);
+
+  const navigation = document.createElement("nav");
+
+  navigation.id = "nsp_navigation";
+  navigation.setAttribute("role", "tablist");
+  navigation.setAttribute(
+    "aria-label",
+    "NSPanel Performance Monitor"
+  );
+
+  const container = document.createElement("div");
+  container.id = "nsp_tab_container";
+
+  const pages = {};
+  const buttons = {};
+
+  const language = nspLanguage(panel);
+
+  for (const [id, ru, en] of NSP_NAV_TABS) {
+    const button = document.createElement("button");
+
+    button.type = "button";
+    button.id = "nsp_tab_" + id;
+    button.textContent = language === "ru" ? ru : en;
+    button.setAttribute("role", "tab");
+    button.setAttribute("aria-controls", "nsp_page_" + id);
+
+    const page = document.createElement("div");
+
+    page.id = "nsp_page_" + id;
+    page.className = "nsp-tab-page";
+    page.setAttribute("role", "tabpanel");
+    page.setAttribute("aria-labelledby", button.id);
+
+    navigation.append(button);
+    container.append(page);
+
+    pages[id] = page;
+    buttons[id] = button;
+  }
+
+  panel.$("subtitle").after(navigation, container);
+
+  // Move existing nodes without recreating them.
+
+  pages.overview.append(
+    nodes.source,
+    nodes.metrics,
+    nodes.pages
+  );
+
+  if (controlsHeading?.tagName === "H3") {
+    pages.overview.append(controlsHeading);
+  }
+
+  pages.overview.append(nodes.controls);
+
+  pages.initialization.append(
+    nodes.initialization
+  );
+
+  pages.benchmark.append(
+    nodes.fullTest,
+    nodes.benchmark
+  );
+
+  pages.archive.append(
+    nodes.benchmarkArchive,
+    nodes.comparison,
+    nodes.performanceArchive
+  );
+
+  pages.rtt.append(nodes.rtt);
+
+  pages.diagnostics.append(
+    nodes.diagnostics,
+    nodes.history
+  );
+
+  const key = nspNavigationKey(panel);
+
+  function activate(value, persist = true) {
+    const selected = nspNavigationTab(value);
+
+    for (const [id] of NSP_NAV_TABS) {
+      const active = id === selected;
+
+      pages[id].hidden = !active;
+
+      buttons[id].setAttribute(
+        "aria-selected",
+        String(active)
+      );
+
+      buttons[id].tabIndex = active ? 0 : -1;
+    }
+
+    if (persist) {
+      try {
+        localStorage.setItem(key, selected);
+      } catch {}
+    }
+  }
+
+  for (const [id] of NSP_NAV_TABS) {
+    buttons[id].onclick = () => activate(id);
+
+    buttons[id].onkeydown = event => {
+      const index = NSP_NAV_TABS.findIndex(
+        tab => tab[0] === id
+      );
+
+      let next;
+
+      if (event.key === "ArrowRight") {
+        next = (index + 1) % NSP_NAV_TABS.length;
+      } else if (event.key === "ArrowLeft") {
+        next = (
+          index - 1 + NSP_NAV_TABS.length
+        ) % NSP_NAV_TABS.length;
+      } else if (event.key === "Home") {
+        next = 0;
+      } else if (event.key === "End") {
+        next = NSP_NAV_TABS.length - 1;
+      } else {
+        return;
+      }
+
+      event.preventDefault();
+
+      const target = NSP_NAV_TABS[next][0];
+
+      activate(target);
+      buttons[target].focus();
+    };
+  }
+
+  let selected = "overview";
+
+  try {
+    selected = localStorage.getItem(key) || selected;
+  } catch {}
+
+  activate(selected, false);
+}
+
+// Module: 11-language.js
+
+const NSP_LANGUAGE_KEY = "nspanel-ui-language-v1";
+
+function nspReadLanguage() {
+  try {
+    const value = localStorage.getItem(NSP_LANGUAGE_KEY);
+
+    return ["auto", "ru", "en"].includes(value)
+      ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+function nspSaveLanguage(value) {
+  if (!["auto", "ru", "en"].includes(value)) {
+    return false;
+  }
+
+  try {
+    localStorage.setItem(NSP_LANGUAGE_KEY, value);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function nspLanguageBusy(host) {
+  const panel = host.child;
+
+  return Boolean(
+    host.scanning ||
+    panel?.busy ||
+    panel?.testRunning ||
+    panel?.rttBusy ||
+    panel?.initBusy ||
+    panel?.initSeriesToken ||
+    panel?.scriptsActive?.()
+  );
+}
+
+function nspBuildLanguageSelector(host) {
+  const root = host.shadowRoot;
+  const title = root.querySelector("h2");
+
+  if (!title || host.$("nsp_language")) return;
+
+  const style = document.createElement("style");
+
+  style.textContent = `
+    .nsp-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .nsp-header h2 {
+      margin: 0;
+    }
+
+    #nsp_language {
+      display: inline-flex;
+      gap: 3px;
+      padding: 3px;
+      border: 1px solid var(--divider-color);
+      border-radius: 10px;
+      background: var(--secondary-background-color);
+    }
+
+    #nsp_language button {
+      padding: 7px 12px;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      background: transparent;
+      font-size: 12px;
+    }
+
+    #nsp_language button[aria-pressed="true"] {
+      background: var(--primary-color, #039be5);
+      color: var(--text-primary-color, #fff);
+      font-weight: 600;
+    }
+  `;
+
+  root.append(style);
+
+  const header = document.createElement("div");
+  header.className = "nsp-header";
+
+  title.before(header);
+  header.append(title);
+
+  const selector = document.createElement("div");
+
+  selector.id = "nsp_language";
+  selector.setAttribute("role", "group");
+  selector.setAttribute("aria-label", "Interface language");
+
+  const selected = nspReadLanguage() ||
+    host.config?.language || "auto";
+
+  for (const [value, label] of [
+    ["auto", "Auto"],
+    ["ru", "RU"],
+    ["en", "EN"]
+  ]) {
+    const button = document.createElement("button");
+
+    button.type = "button";
+    button.textContent = label;
+    button.dataset.language = value;
+
+    button.setAttribute(
+      "aria-pressed",
+      String(value === selected)
+    );
+
+    button.title = {
+      auto: "Home Assistant language",
+      ru: "Русский",
+      en: "English"
+    }[value];
+
+    button.onclick = () => {
+      if (value === selected) return;
+
+      if (nspLanguageBusy(host)) {
+        globalThis.alert(
+          nspLanguage(host) === "ru"
+            ? "Сначала дождитесь завершения теста."
+            : "Please wait until the current test finishes."
+        );
+        return;
+      }
+
+      if (!nspSaveLanguage(value)) {
+        globalThis.alert(
+          nspLanguage(host) === "ru"
+            ? "Не удалось сохранить язык."
+            : "Unable to save language."
+        );
+        return;
+      }
+
+      globalThis.location.reload();
+    };
+
+    selector.append(button);
+  }
+
+  header.append(selector);
 }

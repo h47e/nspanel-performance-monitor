@@ -258,7 +258,10 @@ RTT макс.|Max RTT
 
 
 function nspLanguage(host) {
-  const configured = host.config?.language || "auto";
+  const configured =
+    nspReadLanguage() ||
+    host.config?.language ||
+    "auto";
 
   if (configured === "auto") {
     const browserLanguage =
