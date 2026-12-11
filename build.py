@@ -14,6 +14,7 @@ modules = [
     "04-rtt.js",
     "05-panels.js",
     "06-statistics.js",
+    "07-init-profiler.js",
 ]
 
 parts = []
@@ -27,7 +28,7 @@ for name in modules:
     )
 
 bundle = (
-    "// NSPanel Performance Monitor 1.7.1\n"
+    "// NSPanel Performance Monitor 1.8.0 RC1\n"
     "// Generated file. Edit src/ instead.\n\n"
     + "\n\n".join(parts)
     + "\n"

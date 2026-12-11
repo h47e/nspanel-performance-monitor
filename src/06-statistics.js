@@ -142,7 +142,7 @@ class NSPanelPerformanceV15Panel extends NSPanelPerformanceV14Panel {
     this.put(
       "subtitle",
       this.config.name +
-      " • Monitor 1.7.1 • Blueprint " +
+      " • Monitor 1.8.0 RC1 • Blueprint " +
       this.config.release
     );
 
@@ -228,6 +228,10 @@ class NSPanelPerformanceV15Panel extends NSPanelPerformanceV14Panel {
            style="padding-top:8px">
         Тест не запущен
       </div>
+
+      <div id="init_profile"
+           style="padding-top:12px"
+           hidden></div>
     `;
 
     const card = this.shadowRoot.querySelector("ha-card");
@@ -310,6 +314,15 @@ class NSPanelPerformanceV15Panel extends NSPanelPerformanceV14Panel {
     const profile = this.config;
     const ha = this._hass;
 
+    const profiler = new NSPanelInitProfiler(
+      profile.panel_service_prefix
+    );
+
+    this.lastInitProfile = null;
+    this.initProfileError = null;
+
+    nspRenderInitProfile(this, null);
+
     const base = {
       domain: "automation",
       item_id: profile.item_id
@@ -328,6 +341,15 @@ class NSPanelPerformanceV15Panel extends NSPanelPerformanceV14Panel {
       const previous = new Set(
         (await getList()).map(r => r.run_id)
       );
+
+      if (!this.isConnected || this.config !== profile)
+        return;
+
+      try {
+        await profiler.start(ha);
+      } catch (error) {
+        this.initProfileError = error.message;
+      }
 
       if (!this.isConnected || this.config !== profile)
         return;
@@ -449,6 +471,48 @@ class NSPanelPerformanceV15Panel extends NSPanelPerformanceV14Panel {
         "Ошибка API: " + error.message
       );
     } finally {
+      try {
+        await profiler.stop();
+      } catch (error) {
+        this.initProfileError = error.message;
+      }
+
+      this.lastInitProfile = {
+        ...profiler.result(),
+        blueprint: profile.release,
+        monitor: "1.8.0-rc.1",
+        capture_error: this.initProfileError
+      };
+
+      try {
+        if (this.isConnected && this.config === profile) {
+          nspRenderInitProfile(
+            this, this.lastInitProfile
+          );
+        }
+      } catch (error) {
+        console.warn(
+          "[NSPanel Profiler UI]", error
+        );
+      }
+
+      console.info(
+        "[NSPanel Init Profiler]",
+        this.lastInitProfile.status,
+        this.lastInitProfile.summary
+      );
+
+      console.table(
+        this.lastInitProfile.calls.map(c => ({
+          n: c.sequence,
+          service: c.service,
+          component: c.service_data?.id ||
+            c.service_data?.ids?.join(", ") || "",
+          delta_ms: c.delta_ms,
+          elapsed_ms: c.elapsed_ms
+        }))
+      );
+
       this.initBusy = false;
       this.testRunning = false;
       this.updateTestButtons();
@@ -671,7 +735,7 @@ class NSPanelPerformanceV15 extends NSPanelPerformanceV14 {
     const title = this.shadowRoot.querySelector("h2");
 
     if (title) {
-      title.textContent = "NSPanel Performance Monitor 1.7.1";
+      title.textContent = "NSPanel Performance Monitor 1.8.0 RC1";
     }
 
     nspStartLocale(this);
