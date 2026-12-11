@@ -142,7 +142,7 @@ class NSPanelPerformanceV15Panel extends NSPanelPerformanceV14Panel {
     this.put(
       "subtitle",
       this.config.name +
-      " • Monitor 1.8.0 RC1 • Blueprint " +
+      " • Monitor 1.8.0 RC2 • Blueprint " +
       this.config.release
     );
 
@@ -244,6 +244,15 @@ class NSPanelPerformanceV15Panel extends NSPanelPerformanceV14Panel {
 
     this.$("init_start").onclick =
       () => this.runInitTest();
+
+    this.lastInitProfile =
+      nspLoadInitProfile(this.config);
+
+    if (this.lastInitProfile) {
+      nspRenderInitProfile(
+        this, this.lastInitProfile
+      );
+    }
 
     try {
       const result = JSON.parse(
@@ -480,12 +489,17 @@ class NSPanelPerformanceV15Panel extends NSPanelPerformanceV14Panel {
       this.lastInitProfile = {
         ...profiler.result(),
         blueprint: profile.release,
-        monitor: "1.8.0-rc.1",
+        monitor: "1.8.0-rc.2",
         capture_error: this.initProfileError
       };
 
       try {
         if (this.isConnected && this.config === profile) {
+          this.lastInitProfile.saved =
+            nspSaveInitProfile(
+              profile, this.lastInitProfile
+            );
+
           nspRenderInitProfile(
             this, this.lastInitProfile
           );
@@ -735,7 +749,7 @@ class NSPanelPerformanceV15 extends NSPanelPerformanceV14 {
     const title = this.shadowRoot.querySelector("h2");
 
     if (title) {
-      title.textContent = "NSPanel Performance Monitor 1.8.0 RC1";
+      title.textContent = "NSPanel Performance Monitor 1.8.0 RC2";
     }
 
     nspStartLocale(this);

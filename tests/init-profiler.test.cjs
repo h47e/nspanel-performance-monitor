@@ -144,3 +144,105 @@ console.log("PASS: Invalid timestamp rejected");
   console.error(error);
   process.exitCode = 1;
 });
+
+vm.runInContext(
+  `this.storageKey = nspProfileStorageKey;
+   this.saveProfile = nspSaveInitProfile;
+   this.loadProfile = nspLoadInitProfile;`,
+  vm.createContext(context)
+);
+
+const storage = new Map();
+
+context.localStorage = {
+  setItem: (key, value) => storage.set(key, value),
+  getItem: key => storage.get(key) ?? null
+};
+
+const config = {
+  panel_device_id: "panel-a",
+  panel_service_prefix: "nswhite",
+  item_id: "automation-a",
+  release: "9.3.2"
+};
+
+const savedProfile = {
+  ...profiler.result(),
+  blueprint: "9.3.2",
+  monitor: "1.8.0-rc.2"
+};
+
+assert.equal(
+  context.saveProfile(config, savedProfile),
+  true
+);
+
+console.log("PASS: Profile saved");
+
+assert.equal(
+  context.loadProfile(config).summary.calls,
+  4
+);
+
+console.log("PASS: Profile restored");
+
+assert.equal(
+  context.loadProfile({
+    ...config,
+    release: "9.3.3"
+  }),
+  null
+);
+
+console.log("PASS: Profile version isolation");
+
+assert.equal(
+  context.loadProfile({
+    ...config,
+    panel_device_id: "panel-b"
+  }),
+  null
+);
+
+console.log("PASS: Profile panel isolation");
+
+assert.equal(
+  context.saveProfile(config, {
+    ...savedProfile,
+    status: "incomplete"
+  }),
+  false
+);
+
+console.log("PASS: Incomplete profile rejected");
+
+assert.equal(
+  context.saveProfile(config, {
+    ...savedProfile,
+    context_mismatches: 1
+  }),
+  false
+);
+
+console.log("PASS: Contaminated profile rejected");
+
+assert.equal(
+  context.loadProfile(config).summary.calls,
+  4
+);
+
+console.log("PASS: Previous valid profile preserved");
+
+storage.set(
+  context.storageKey(config),
+  "{invalid json"
+);
+
+assert.equal(
+  context.loadProfile(config),
+  null
+);
+
+console.log("PASS: Invalid storage handled");
+
+console.log("ALL PROFILE STORAGE TESTS PASSED");

@@ -1,6 +1,23 @@
 const NSP_I18N = Object.fromEntries(`
 Инициализация|Initialization
 Тест инициализации|Initialization test
+Профилирование API|API profiling
+Перехвачено событий|Captured events
+Полное время|Total time
+Максимальный интервал|Maximum interval
+Медианный интервал|Median interval
+Задержка запуска|Startup delay
+Интервал передачи настроек|Settings transfer interval
+Интервалы вызовов API|API call intervals
+Интервалы больше 50 мс|Intervals above 50 ms
+Нет медленных интервалов|No slow intervals
+Предыдущий вызов|Previous call
+Компонент|Component
+Статус|Status
+Несовпадения контекста|Context mismatches
+Синий: запуск|Blue: startup
+Зелёный: обычный|Green: normal
+Оранжевый: больше 50 мс|Orange: above 50 ms
 Запустить тест инициализации|Run initialization test
 Время обработки|Processing time
 Подписок|Subscriptions

@@ -196,8 +196,8 @@ function nspRenderInitProfile(panel, profile) {
   const info = document.createElement("div");
   info.className = "muted";
   info.textContent =
-    "Status: " + profile.status +
-    " • Context mismatches: " +
+    "Статус: " + profile.status +
+    " • Несовпадения контекста: " +
     (profile.context_mismatches ?? "—");
 
   root.append(info);
@@ -208,12 +208,23 @@ function nspRenderInitProfile(panel, profile) {
 
   const metrics = [
     ["Перехвачено событий", summary.calls],
+
+    ["Задержка запуска",
+      profile.calls[1]
+        ? profile.calls[1].delta_ms.toFixed(3) + " мс"
+        : "—"],
+    ["Интервал передачи настроек",
+      profile.status === "complete" &&
+      profile.calls[1]
+        ? (summary.duration_ms -
+           profile.calls[1].elapsed_ms).toFixed(3) + " мс"
+        : "—"],
     ["Полное время",
-      summary.duration_ms.toFixed(3) + " ms"],
+      summary.duration_ms.toFixed(3) + " мс"],
     ["Максимальный интервал",
-      summary.max_delta_ms.toFixed(3) + " ms"],
+      summary.max_delta_ms.toFixed(3) + " мс"],
     ["Медианный интервал",
-      summary.median_delta_ms.toFixed(3) + " ms"]
+      summary.median_delta_ms.toFixed(3) + " мс"]
   ];
 
   for (const [label, value] of metrics) {
@@ -234,8 +245,22 @@ function nspRenderInitProfile(panel, profile) {
 
   root.append(grid);
 
+  const chartHeading = document.createElement("h4");
+  chartHeading.textContent = "Интервалы вызовов API";
+  root.append(chartHeading);
+
+  root.append(nspProfileChart(profile, panel));
+
+  const legend = document.createElement("div");
+  legend.className = "muted";
+  legend.textContent =
+    "Синий: запуск • Зелёный: обычный • " +
+    "Оранжевый: больше 50 мс";
+
+  root.append(legend);
+
   const heading = document.createElement("h4");
-  heading.textContent = "Интервалы больше 50 ms";
+  heading.textContent = "Интервалы больше 50 мс";
   root.append(heading);
 
   const table = document.createElement("table");
@@ -245,7 +270,7 @@ function nspRenderInitProfile(panel, profile) {
   const header = document.createElement("tr");
 
   for (const label of [
-    "#", "Предыдущий вызов", "Компонент", "ms"
+    "#", "Предыдущий вызов", "Компонент", "мс"
   ]) {
     const th = document.createElement("th");
     th.textContent = label;
@@ -304,4 +329,190 @@ function nspRenderInitProfile(panel, profile) {
     nspProfileExport(profile);
 
   root.append(exportButton);
+}
+
+function nspProfileChart(profile, panel) {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+
+  const width = 900;
+  const height = 220;
+  const left = 44;
+  const bottom = 190;
+  const plotWidth = width - left - 12;
+  const plotHeight = 170;
+
+  const calls = profile.calls || [];
+
+  const maximum = Math.max(
+    50,
+    ...calls.map(c => c.delta_ms)
+  );
+
+  const scale = Math.ceil(maximum / 25) * 25;
+
+  svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+  svg.setAttribute("width", "100%");
+  svg.setAttribute("role", "img");
+  svg.setAttribute("aria-label", nspTranslate(panel, "Интервалы вызовов API"));
+
+  const add = (name, attrs, value) => {
+    const el = document.createElementNS(ns, name);
+
+    for (const [k, v] of Object.entries(attrs)) {
+      el.setAttribute(k, String(v));
+    }
+
+    if (value !== undefined)
+      el.textContent = String(value);
+
+    svg.append(el);
+    return el;
+  };
+
+  for (let i = 0; i <= 4; i++) {
+    const value = scale * i / 4;
+    const y = bottom - value / scale * plotHeight;
+
+    add("line", {
+      x1: left, x2: width - 12,
+      y1: y, y2: y,
+      stroke: "currentColor",
+      opacity: 0.12
+    });
+
+    add("text", {
+      x: left - 6, y: y + 4,
+      "text-anchor": "end",
+      "font-size": 11,
+      fill: "currentColor"
+    }, value.toFixed(0));
+  }
+
+  const thresholdY =
+    bottom - 50 / scale * plotHeight;
+
+  add("line", {
+    x1: left, x2: width - 12,
+    y1: thresholdY, y2: thresholdY,
+    stroke: "#f59e0b",
+    "stroke-dasharray": "5 4"
+  });
+
+  const step = plotWidth / Math.max(1, calls.length);
+
+  calls.forEach((call, index) => {
+    const h = Math.max(
+      0.5,
+      call.delta_ms / scale * plotHeight
+    );
+
+    const bar = add("rect", {
+      x: left + index * step,
+      y: bottom - h,
+      width: Math.max(1, step - 2),
+      height: h,
+      rx: 1,
+      fill: call.sequence === 2
+        ? "#38bdf8"
+        : call.delta_ms > 50
+          ? "#f59e0b"
+          : "#22c55e"
+    });
+
+    const tooltip = document.createElementNS(ns, "title");
+
+    tooltip.textContent =
+      "#" + call.sequence + " " +
+      call.service + ": " +
+      nspProfileComponent(call) + "\n" +
+      call.delta_ms.toFixed(3) + " мс";
+
+    bar.append(tooltip);
+
+    if (index === 0 ||
+        call.sequence % 10 === 0 ||
+        index === calls.length - 1) {
+
+      add("text", {
+        x: left + index * step + step / 2,
+        y: bottom + 16,
+        "text-anchor": "middle",
+        "font-size": 11,
+        fill: "currentColor"
+      }, call.sequence);
+    }
+  });
+
+  return svg;
+}
+
+function nspProfileStorageKey(config) {
+  return [
+    "nspanel-init-profiler-v1",
+    encodeURIComponent(config.panel_device_id),
+    encodeURIComponent(config.item_id),
+    encodeURIComponent(config.release)
+  ].join(":");
+}
+
+function nspProfileValid(profile, config) {
+  return Boolean(
+    profile &&
+    profile.schema === 1 &&
+    profile.status === "complete" &&
+    profile.context_mismatches === 0 &&
+    !profile.capture_error &&
+    profile.blueprint === config.release &&
+    profile.panel === config.panel_service_prefix &&
+    Array.isArray(profile.calls) &&
+    profile.calls.length >= 2 &&
+    profile.calls.length === profile.summary?.calls &&
+    Array.isArray(profile.summary?.slow_calls) &&
+    profile.calls.every((call, index) =>
+      call.sequence === index + 1 &&
+      Number.isFinite(call.delta_ms) &&
+      call.delta_ms >= 0 &&
+      Number.isFinite(call.elapsed_ms) &&
+      call.elapsed_ms >= 0
+    ) &&
+    [
+      profile.summary.duration_ms,
+      profile.summary.max_delta_ms,
+      profile.summary.median_delta_ms
+    ].every(Number.isFinite)
+  );
+}
+
+function nspSaveInitProfile(config, profile) {
+  if (!nspProfileValid(profile, config))
+    return false;
+
+  try {
+    localStorage.setItem(
+      nspProfileStorageKey(config),
+      JSON.stringify(profile)
+    );
+
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function nspLoadInitProfile(config) {
+  try {
+    const profile = JSON.parse(
+      localStorage.getItem(
+        nspProfileStorageKey(config)
+      )
+    );
+
+    return nspProfileValid(profile, config)
+      ? profile
+      : null;
+
+  } catch {
+    return null;
+  }
 }

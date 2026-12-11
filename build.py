@@ -28,7 +28,7 @@ for name in modules:
     )
 
 bundle = (
-    "// NSPanel Performance Monitor 1.8.0 RC1\n"
+    "// NSPanel Performance Monitor 1.8.0 RC2\n"
     "// Generated file. Edit src/ instead.\n\n"
     + "\n\n".join(parts)
     + "\n"
