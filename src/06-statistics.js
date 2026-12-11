@@ -142,11 +142,12 @@ class NSPanelPerformanceV15Panel extends NSPanelPerformanceV14Panel {
     this.put(
       "subtitle",
       this.config.name +
-      " • Monitor 1.8.0 RC2 • Blueprint " +
+      " • Monitor 1.8.0 RC3 • Blueprint " +
       this.config.release
     );
 
     this.buildInitTest();
+    nspBuildBenchmark(this);
     this.renderSelectedStats();
     nspStartLocale(this);
   }
@@ -169,6 +170,9 @@ class NSPanelPerformanceV15Panel extends NSPanelPerformanceV14Panel {
 
   updateTestButtons() {
     super.updateTestButtons();
+
+    nspUpdateBenchmarkButtons(this);
+
 
     const button = this.$("init_start");
 
@@ -232,6 +236,9 @@ class NSPanelPerformanceV15Panel extends NSPanelPerformanceV14Panel {
       <div id="init_profile"
            style="padding-top:12px"
            hidden></div>
+
+      <div id="init_benchmark"
+           style="padding-top:16px"></div>
     `;
 
     const card = this.shadowRoot.querySelector("ha-card");
@@ -303,16 +310,26 @@ class NSPanelPerformanceV15Panel extends NSPanelPerformanceV14Panel {
     );
   }
 
-  async runInitTest() {
+  async runInitTest(seriesToken = null) {
+    const inSeries =
+      seriesToken !== null &&
+      seriesToken === this.initSeriesToken;
+
+    if (seriesToken !== null && !inSeries)
+      return;
+
+    if (this.initSeriesToken && !inSeries)
+      return;
+
     if (
       !this.initAvailable() ||
       this.initBusy ||
-      this.testRunning ||
+      (this.testRunning && !inSeries) ||
       this.rttBusy ||
       this.scriptsActive()
     ) return;
 
-    if (!nspConfirm(this,
+    if (!inSeries && !nspConfirm(this,
       "Панель повторно запросит настройки. Продолжить?"
     )) return;
 
@@ -467,7 +484,7 @@ class NSPanelPerformanceV15Panel extends NSPanelPerformanceV14Panel {
               : "Тест завершён. Ошибка сохранения"
           );
 
-          return;
+          return result;
         }
       }
 
@@ -489,7 +506,7 @@ class NSPanelPerformanceV15Panel extends NSPanelPerformanceV14Panel {
       this.lastInitProfile = {
         ...profiler.result(),
         blueprint: profile.release,
-        monitor: "1.8.0-rc.2",
+        monitor: "1.8.0-rc.3",
         capture_error: this.initProfileError
       };
 
@@ -528,7 +545,7 @@ class NSPanelPerformanceV15Panel extends NSPanelPerformanceV14Panel {
       );
 
       this.initBusy = false;
-      this.testRunning = false;
+      this.testRunning = inSeries;
       this.updateTestButtons();
     }
   }
@@ -749,7 +766,7 @@ class NSPanelPerformanceV15 extends NSPanelPerformanceV14 {
     const title = this.shadowRoot.querySelector("h2");
 
     if (title) {
-      title.textContent = "NSPanel Performance Monitor 1.8.0 RC2";
+      title.textContent = "NSPanel Performance Monitor 1.8.0 RC3";
     }
 
     nspStartLocale(this);

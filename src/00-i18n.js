@@ -1,6 +1,37 @@
 const NSP_I18N = Object.fromEntries(`
 Инициализация|Initialization
 Тест инициализации|Initialization test
+Серия тестов инициализации|Initialization benchmark
+Количество тестов|Number of tests
+Пауза между тестами|Delay between tests
+Запустить серию|Start benchmark
+Остановить серию|Stop benchmark
+Серия не запущена|Benchmark not started
+Серия выполняется|Benchmark running
+Серия завершена|Benchmark completed
+Серия остановлена|Benchmark stopped
+Ошибка серии|Benchmark failed
+Остановка после текущего теста|Stopping after current test
+Экспорт серии JSON|Export benchmark JSON
+Успешные тесты|Successful tests
+Неудачные тесты|Failed tests
+Среднее время|Average time
+Медианное время|Median time
+Минимальное время|Minimum time
+Максимальное время|Maximum time
+Средняя задержка запуска|Average startup delay
+Среднее время передачи|Average transfer time
+Среднее время трассировки|Average trace time
+Результаты тестов|Test results
+Повторяющиеся задержки|Recurring delays
+Следующий вызов|Next call
+Время каждого теста|Individual test duration
+Зелёный: передача|Green: transfer
+Красный: ошибка|Red: error
+Запуск|Startup
+Передача|Transfer
+Тестов|Tests
+Панель несколько раз запросит настройки. Продолжить?|The panel will request settings repeatedly. Continue?
 Профилирование API|API profiling
 Перехвачено событий|Captured events
 Полное время|Total time
