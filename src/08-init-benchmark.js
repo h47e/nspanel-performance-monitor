@@ -280,7 +280,7 @@ class NSPanelInitBenchmark {
     return {
       schema: 1,
       type: "init-benchmark",
-      monitor: "1.8.0-rc.3",
+      monitor: "1.8.0-rc.4",
       panel: this.config.panel_service_prefix,
       blueprint: this.config.release,
       status: this.status,
@@ -306,7 +306,12 @@ function nspBuildBenchmark(panel) {
     <div class="row" style="gap:12px;flex-wrap:wrap">
       <label>
         Количество тестов
-        <select id="benchmark_count">
+        <select id="benchmark_count"
+          style="min-width:100px;padding:8px;
+          border-radius:8px;font-size:14px;
+          color:var(--primary-text-color);
+          background:var(--card-background-color);
+          border:1px solid var(--divider-color)">
           <option value="5">5</option>
           <option value="10" selected>10</option>
           <option value="20">20</option>
@@ -315,7 +320,12 @@ function nspBuildBenchmark(panel) {
 
       <label>
         Пауза между тестами
-        <select id="benchmark_pause">
+        <select id="benchmark_pause"
+          style="min-width:120px;padding:8px;
+          border-radius:8px;font-size:14px;
+          color:var(--primary-text-color);
+          background:var(--card-background-color);
+          border:1px solid var(--divider-color)">
           <option value="1000">1 с</option>
           <option value="3000" selected>3 с</option>
           <option value="5000">5 с</option>
@@ -486,6 +496,20 @@ async function nspRunBenchmark(panel) {
       result.saved = nspSaveBenchmark(
         benchmark.config, result
       );
+
+      result.archived = nspAddBenchmarkArchive(
+        benchmark.config, result
+      );
+
+      nspRenderBenchmarkArchive(panel);
+
+      if (result.status === "complete" &&
+          !result.archived) {
+        panel.put(
+          "benchmark_archive_status",
+          "Ошибка сохранения архива"
+        );
+      }
 
       nspRenderBenchmark(panel, result);
     }
@@ -667,11 +691,13 @@ function nspRenderBenchmark(panel, result) {
 
         return [
           run.sequence,
-          run.status,
+          run.status === "complete"
+            ? "Завершён"
+            : "Ошибка",
           format(startup),
           format(transfer),
           format(total),
-          p?.summary?.calls ?? "—"
+          run.trace?.observed ?? "—"
         ];
       })
     );
@@ -858,6 +884,13 @@ function nspBenchmarkChart(result, panel) {
       fill: "currentColor"
     }, run.sequence);
   });
+
+  add("text", {
+    x: 8,
+    y: 12,
+    "font-size": 11,
+    fill: "currentColor"
+  }, nspTranslate(panel, "мс"));
 
   return svg;
 }

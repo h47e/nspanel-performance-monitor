@@ -1,6 +1,31 @@
 const NSP_I18N = Object.fromEntries(`
 Инициализация|Initialization
 Тест инициализации|Initialization test
+Архив серий инициализации|Initialization benchmark archive
+Импорт серии JSON|Import benchmark JSON
+Обновить архив|Refresh archive
+Серия уже находится в архиве|Benchmark already archived
+Серия успешно импортирована|Benchmark imported successfully
+Серий в архиве|Archived benchmarks
+Архив серий пуст|Benchmark archive is empty
+Выбранный эталон|Selected baseline
+Выбрать эталоном|Set as baseline
+Сравнить|Compare
+Удалить серию|Delete benchmark
+Удалить выбранную серию из архива?|Delete the selected benchmark?
+Сравнение серий|Benchmark comparison
+Для сравнения нужны две серии|Two benchmarks are required
+Условия тестирования различаются|Test conditions differ
+Показатель|Metric
+Вызовы API|API calls
+История серий|Benchmark history
+Синий: эталон|Blue: baseline
+Зелёный: сохранённая серия|Green: archived benchmark
+Недопустимый размер файла|Invalid file size
+Отчёт другой панели|Report belongs to another panel
+Некорректный отчёт серии|Invalid benchmark report
+Ошибка сохранения архива|Archive storage error
+Завершён|Completed
 Серия тестов инициализации|Initialization benchmark
 Количество тестов|Number of tests
 Пауза между тестами|Delay between tests
