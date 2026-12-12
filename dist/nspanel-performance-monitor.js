@@ -1,4 +1,4 @@
-// NSPanel Performance Monitor 1.8.1 RC3
+// NSPanel Performance Monitor 1.8.1
 // Generated file. Edit src/ instead.
 
 // Module: 00-i18n.js
@@ -4134,7 +4134,7 @@ class NSPanelPerformanceV15Panel extends NSPanelPerformanceV14Panel {
     this.put(
       "subtitle",
       this.config.name +
-      " • Monitor 1.8.1 RC3 • Blueprint " +
+      " • Monitor 1.8.1 • Blueprint " +
       this.config.release
     );
 
@@ -4507,7 +4507,7 @@ class NSPanelPerformanceV15Panel extends NSPanelPerformanceV14Panel {
       this.lastInitProfile = {
         ...profiler.result(),
         blueprint: profile.release,
-        monitor: "1.8.1-rc.3",
+        monitor: "1.8.1",
         capture_error: this.initProfileError
       };
 
@@ -4767,7 +4767,7 @@ class NSPanelPerformanceV15 extends NSPanelPerformanceV14 {
     const title = this.shadowRoot.querySelector("h2");
 
     if (title) {
-      title.textContent = "NSPanel Performance Monitor 1.8.1 RC3";
+      title.textContent = "NSPanel Performance Monitor 1.8.1";
     }
 
     nspBuildLanguageSelector(this);
@@ -5664,7 +5664,7 @@ class NSPanelInitBenchmark {
     return {
       schema: 1,
       type: "init-benchmark",
-      monitor: "1.8.1-rc.3",
+      monitor: "1.8.1",
       panel: this.config.panel_service_prefix,
       blueprint: this.config.release,
       status: this.status,
@@ -8135,97 +8135,6 @@ function nspBuildArchiveNavigation(panel) {
   } catch {}
 
   activate(selected);
-}
-
-function nspBuildOverviewSummary(panel) {
-  const page = panel.$("nsp_page_overview");
-
-  if (!page || panel.$("nsp_overview_summary")) return;
-
-  panel.overviewObserver?.disconnect();
-
-  const metrics = [
-    ["init_calls", "API при запуске", "Initialization API"],
-    ["init_bindings", "Подписки", "Subscriptions"],
-    ["rtt_avg", "Среднее RTT", "Average RTT"],
-    ["diag_heap", "Свободная память", "Free memory"],
-    ["diag_wifi", "Сигнал Wi-Fi", "Wi-Fi signal"],
-    ["diag_loop", "Основной цикл", "Loop time"]
-  ];
-
-  const container = document.createElement("div");
-  container.id = "nsp_overview_summary";
-  container.className = "grid";
-
-  const bindings = [];
-
-  for (const [sourceId, ru, en] of metrics) {
-    const source = panel.$(sourceId);
-
-    if (!source) continue;
-
-    const metric = document.createElement("div");
-    metric.className = "metric";
-
-    const label = document.createElement("div");
-    label.className = "muted";
-    label.textContent = nspLanguage(panel) === "ru"
-      ? ru : en;
-
-    const value = document.createElement("div");
-    value.className = "value";
-
-    metric.append(label, value);
-    container.append(metric);
-
-    bindings.push({source, value});
-  }
-
-  const sourceMetrics = panel.$("boot")?.closest(".grid");
-
-  if (sourceMetrics) {
-    sourceMetrics.after(container);
-  } else {
-    page.prepend(container);
-  }
-
-  function update() {
-    for (const {source, value} of bindings) {
-      const current = source.textContent || "—";
-
-      if (value.textContent !== current) {
-        value.textContent = current;
-      }
-    }
-  }
-
-  const observer = new MutationObserver(update);
-
-  for (const {source} of bindings) {
-    observer.observe(source, {
-      childList: true,
-      characterData: true,
-      subtree: true
-    });
-  }
-
-  panel.overviewObserver = observer;
-
-  panel.resumeOverviewObserver = () => {
-    observer.disconnect();
-
-    for (const {source} of bindings) {
-      observer.observe(source, {
-        childList: true,
-        characterData: true,
-        subtree: true
-      });
-    }
-
-    update();
-  };
-
-  update();
 }
 
 // Module: 13-overview.js

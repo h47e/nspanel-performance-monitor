@@ -144,7 +144,7 @@ class NSPanelPerformanceV15Panel extends NSPanelPerformanceV14Panel {
     this.put(
       "subtitle",
       this.config.name +
-      " • Monitor 1.8.1 RC3 • Blueprint " +
+      " • Monitor 1.8.1 • Blueprint " +
       this.config.release
     );
 
@@ -517,7 +517,7 @@ class NSPanelPerformanceV15Panel extends NSPanelPerformanceV14Panel {
       this.lastInitProfile = {
         ...profiler.result(),
         blueprint: profile.release,
-        monitor: "1.8.1-rc.3",
+        monitor: "1.8.1",
         capture_error: this.initProfileError
       };
 
@@ -777,7 +777,7 @@ class NSPanelPerformanceV15 extends NSPanelPerformanceV14 {
     const title = this.shadowRoot.querySelector("h2");
 
     if (title) {
-      title.textContent = "NSPanel Performance Monitor 1.8.1 RC3";
+      title.textContent = "NSPanel Performance Monitor 1.8.1";
     }
 
     nspBuildLanguageSelector(this);
