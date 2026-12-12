@@ -510,42 +510,155 @@ class NSPanelPerformanceV11 extends NSPanelPerformance {
       return;
     }
 
-    const values = points.map(p => p.value);
-    const min = Math.min(...values);
-    const max = Math.max(...values);
-    const range = Math.max(max - min, 0.001);
+    let min = Infinity;
+    let max = -Infinity;
 
-    const svgNS = "http://www.w3.org/2000/svg";
-    const svg = document.createElementNS(svgNS, "svg");
+    for (const point of points) {
+      min = Math.min(min, point.value);
+      max = Math.max(max, point.value);
+    }
 
-    svg.setAttribute("viewBox", "0 0 400 85");
-    svg.setAttribute("class", "history-chart");
-    svg.setAttribute("preserveAspectRatio", "none");
+    const padding = max === min
+      ? Math.max(Math.abs(min) * 0.01, 0.1)
+      : 0;
 
-    const line = document.createElementNS(svgNS, "polyline");
+    const low = min - padding;
+    const high = max + padding;
+    const range = high - low;
+
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+
+    const width = 520;
+    const height = 160;
+    const left = 52;
+    const right = 12;
+    const top = 18;
+    const bottom = 132;
+
+    const plotWidth = width - left - right;
+    const plotHeight = bottom - top;
 
     const end = Date.now();
     const start = end - 86400000;
 
-    const coords = points.map(p => {
-      const x = Math.max(
-        0, Math.min(400, (p.time - start) / 86400000 * 400)
+    svg.setAttribute(
+      "viewBox",
+      `0 0 ${width} ${height}`
+    );
+
+    svg.setAttribute("class", "history-chart");
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", name);
+    svg.style.height = "auto";
+
+    function add(tag, attrs, value) {
+      const element = document.createElementNS(ns, tag);
+
+      for (const [key, val] of Object.entries(attrs)) {
+        element.setAttribute(key, String(val));
+      }
+
+      if (value !== undefined) {
+        element.textContent = String(value);
+      }
+
+      svg.append(element);
+      return element;
+    }
+
+    for (let i = 0; i <= 4; i++) {
+      const value = low + range * i / 4;
+      const y = bottom - plotHeight * i / 4;
+
+      add("line", {
+        x1: left, x2: width - right,
+        y1: y, y2: y,
+        stroke: "currentColor",
+        opacity: 0.12
+      });
+
+      add("text", {
+        x: left - 6,
+        y: y + 3,
+        "text-anchor": "end",
+        "font-size": 10,
+        fill: "currentColor"
+      }, value.toFixed(1));
+    }
+
+    for (let i = 0; i <= 4; i++) {
+      const time = start + 86400000 * i / 4;
+      const x = left + plotWidth * i / 4;
+
+      add("line", {
+        x1: x, x2: x,
+        y1: top, y2: bottom,
+        stroke: "currentColor",
+        opacity: 0.08
+      });
+
+      add("text", {
+        x,
+        y: 149,
+        "text-anchor": i === 0
+          ? "start"
+          : i === 4 ? "end" : "middle",
+        "font-size": 10,
+        fill: "currentColor"
+      }, new Date(time).toLocaleTimeString(
+        nspLanguage(this) === "ru" ? "ru-RU" : "en-GB",
+        {
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false
+        }
+      ));
+    }
+
+    add("text", {
+      x: 4,
+      y: 10,
+      "font-size": 10,
+      fill: "currentColor"
+    }, nspTranslate(this, unit));
+
+    const coords = points.map(point => {
+      const fraction = Math.max(
+        0,
+        Math.min(
+          1,
+          (point.time - start) / 86400000
+        )
       );
 
-      const y = max === min
-        ? 42
-        : 80 - (p.value - min) / range * 75;
+      const x = left + fraction * plotWidth;
 
-      return x.toFixed(1) + "," + y.toFixed(1);
+      const y = bottom -
+        (point.value - low) / range * plotHeight;
+
+      return x.toFixed(2) + "," + y.toFixed(2);
     }).join(" ");
 
-    line.setAttribute("points", coords);
-    line.setAttribute("fill", "none");
-    line.setAttribute("stroke", "var(--primary-color)");
-    line.setAttribute("stroke-width", "2");
-    line.setAttribute("vector-effect", "non-scaling-stroke");
+    add("polyline", {
+      points: coords,
+      fill: "none",
+      stroke: "var(--primary-color, #039be5)",
+      "stroke-width": 1.5,
+      "vector-effect": "non-scaling-stroke"
+    });
 
-    svg.append(line);
+    if (points.length === 1) {
+      const [x, y] = coords.split(",");
+
+      add("circle", {
+        cx: x,
+        cy: y,
+        r: 3,
+        fill: "var(--primary-color, #039be5)"
+      });
+    }
+
     row.append(svg);
 
     const stats = document.createElement("div");

@@ -280,7 +280,7 @@ class NSPanelInitBenchmark {
     return {
       schema: 1,
       type: "init-benchmark",
-      monitor: "1.8.1-rc.2",
+      monitor: "1.8.1-rc.3",
       panel: this.config.panel_service_prefix,
       blueprint: this.config.release,
       status: this.status,
@@ -563,7 +563,25 @@ function nspRenderBenchmark(panel, result) {
       : "—";
 
   const grid = document.createElement("div");
-  grid.className = "grid";
+  grid.className = "grid nsp-benchmark-main";
+
+  const extra = document.createElement("details");
+  extra.className = "nsp-benchmark-details";
+  extra.open = Boolean(panel.benchmarkMetricsExpanded);
+
+  extra.ontoggle = () => {
+    panel.benchmarkMetricsExpanded = extra.open;
+  };
+
+  const extraTitle = document.createElement("summary");
+  extraTitle.textContent = nspLanguage(panel) === "ru"
+    ? "Дополнительная статистика"
+    : "Additional statistics";
+
+  const extraGrid = document.createElement("div");
+  extraGrid.className = "grid nsp-benchmark-extra";
+
+  extra.append(extraTitle, extraGrid);
 
   const metrics = [
     ["Успешные тесты",
@@ -609,10 +627,19 @@ function nspRenderBenchmark(panel, result) {
     number.textContent = String(value);
 
     metric.append(caption, number);
-    grid.append(metric);
+
+    const primary = [
+      "Успешные тесты",
+      "Среднее время",
+      "Минимальное время",
+      "Максимальное время",
+      "P95"
+    ].includes(label);
+
+    (primary ? grid : extraGrid).append(metric);
   }
 
-  root.append(grid);
+  root.append(grid, extra);
 
   if (result.runs.length) {
     const heading = document.createElement("h4");
@@ -633,7 +660,27 @@ function nspRenderBenchmark(panel, result) {
   function addTable(title, headers, rows) {
     const heading = document.createElement("h4");
     heading.textContent = title;
-    root.append(heading);
+
+    const collapsible = title === "Результаты тестов";
+
+    const details = collapsible
+      ? document.createElement("details")
+      : null;
+
+    if (details) {
+      details.className = "nsp-benchmark-details";
+      details.open = Boolean(panel.benchmarkTableExpanded);
+
+      details.ontoggle = () => {
+        panel.benchmarkTableExpanded = details.open;
+      };
+
+      const summary = document.createElement("summary");
+      summary.textContent = title;
+      details.append(summary);
+    } else {
+      root.append(heading);
+    }
 
     const wrapper = document.createElement("div");
     wrapper.style.overflowX = "auto";
@@ -667,7 +714,13 @@ function nspRenderBenchmark(panel, result) {
     }
 
     wrapper.append(table);
-    root.append(wrapper);
+
+    if (details) {
+      details.append(wrapper);
+      root.append(details);
+    } else {
+      root.append(wrapper);
+    }
   }
 
   if (result.runs.length) {

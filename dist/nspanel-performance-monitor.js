@@ -1,4 +1,4 @@
-// NSPanel Performance Monitor 1.8.1 RC2
+// NSPanel Performance Monitor 1.8.1 RC3
 // Generated file. Edit src/ instead.
 
 // Module: 00-i18n.js
@@ -1649,42 +1649,155 @@ class NSPanelPerformanceV11 extends NSPanelPerformance {
       return;
     }
 
-    const values = points.map(p => p.value);
-    const min = Math.min(...values);
-    const max = Math.max(...values);
-    const range = Math.max(max - min, 0.001);
+    let min = Infinity;
+    let max = -Infinity;
 
-    const svgNS = "http://www.w3.org/2000/svg";
-    const svg = document.createElementNS(svgNS, "svg");
+    for (const point of points) {
+      min = Math.min(min, point.value);
+      max = Math.max(max, point.value);
+    }
 
-    svg.setAttribute("viewBox", "0 0 400 85");
-    svg.setAttribute("class", "history-chart");
-    svg.setAttribute("preserveAspectRatio", "none");
+    const padding = max === min
+      ? Math.max(Math.abs(min) * 0.01, 0.1)
+      : 0;
 
-    const line = document.createElementNS(svgNS, "polyline");
+    const low = min - padding;
+    const high = max + padding;
+    const range = high - low;
+
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+
+    const width = 520;
+    const height = 160;
+    const left = 52;
+    const right = 12;
+    const top = 18;
+    const bottom = 132;
+
+    const plotWidth = width - left - right;
+    const plotHeight = bottom - top;
 
     const end = Date.now();
     const start = end - 86400000;
 
-    const coords = points.map(p => {
-      const x = Math.max(
-        0, Math.min(400, (p.time - start) / 86400000 * 400)
+    svg.setAttribute(
+      "viewBox",
+      `0 0 ${width} ${height}`
+    );
+
+    svg.setAttribute("class", "history-chart");
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", name);
+    svg.style.height = "auto";
+
+    function add(tag, attrs, value) {
+      const element = document.createElementNS(ns, tag);
+
+      for (const [key, val] of Object.entries(attrs)) {
+        element.setAttribute(key, String(val));
+      }
+
+      if (value !== undefined) {
+        element.textContent = String(value);
+      }
+
+      svg.append(element);
+      return element;
+    }
+
+    for (let i = 0; i <= 4; i++) {
+      const value = low + range * i / 4;
+      const y = bottom - plotHeight * i / 4;
+
+      add("line", {
+        x1: left, x2: width - right,
+        y1: y, y2: y,
+        stroke: "currentColor",
+        opacity: 0.12
+      });
+
+      add("text", {
+        x: left - 6,
+        y: y + 3,
+        "text-anchor": "end",
+        "font-size": 10,
+        fill: "currentColor"
+      }, value.toFixed(1));
+    }
+
+    for (let i = 0; i <= 4; i++) {
+      const time = start + 86400000 * i / 4;
+      const x = left + plotWidth * i / 4;
+
+      add("line", {
+        x1: x, x2: x,
+        y1: top, y2: bottom,
+        stroke: "currentColor",
+        opacity: 0.08
+      });
+
+      add("text", {
+        x,
+        y: 149,
+        "text-anchor": i === 0
+          ? "start"
+          : i === 4 ? "end" : "middle",
+        "font-size": 10,
+        fill: "currentColor"
+      }, new Date(time).toLocaleTimeString(
+        nspLanguage(this) === "ru" ? "ru-RU" : "en-GB",
+        {
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false
+        }
+      ));
+    }
+
+    add("text", {
+      x: 4,
+      y: 10,
+      "font-size": 10,
+      fill: "currentColor"
+    }, nspTranslate(this, unit));
+
+    const coords = points.map(point => {
+      const fraction = Math.max(
+        0,
+        Math.min(
+          1,
+          (point.time - start) / 86400000
+        )
       );
 
-      const y = max === min
-        ? 42
-        : 80 - (p.value - min) / range * 75;
+      const x = left + fraction * plotWidth;
 
-      return x.toFixed(1) + "," + y.toFixed(1);
+      const y = bottom -
+        (point.value - low) / range * plotHeight;
+
+      return x.toFixed(2) + "," + y.toFixed(2);
     }).join(" ");
 
-    line.setAttribute("points", coords);
-    line.setAttribute("fill", "none");
-    line.setAttribute("stroke", "var(--primary-color)");
-    line.setAttribute("stroke-width", "2");
-    line.setAttribute("vector-effect", "non-scaling-stroke");
+    add("polyline", {
+      points: coords,
+      fill: "none",
+      stroke: "var(--primary-color, #039be5)",
+      "stroke-width": 1.5,
+      "vector-effect": "non-scaling-stroke"
+    });
 
-    svg.append(line);
+    if (points.length === 1) {
+      const [x, y] = coords.split(",");
+
+      add("circle", {
+        cx: x,
+        cy: y,
+        r: 3,
+        fill: "var(--primary-color, #039be5)"
+      });
+    }
+
     row.append(svg);
 
     const stats = document.createElement("div");
@@ -4021,7 +4134,7 @@ class NSPanelPerformanceV15Panel extends NSPanelPerformanceV14Panel {
     this.put(
       "subtitle",
       this.config.name +
-      " • Monitor 1.8.1 RC2 • Blueprint " +
+      " • Monitor 1.8.1 RC3 • Blueprint " +
       this.config.release
     );
 
@@ -4031,7 +4144,8 @@ class NSPanelPerformanceV15Panel extends NSPanelPerformanceV14Panel {
     nspBuildNavigation(this);
     nspCompactLayout(this);
     nspBuildArchiveNavigation(this);
-    nspBuildOverviewSummary(this);
+    nspBuildGroupedOverview(this);
+    nspFinalLayout(this);
     this.renderSelectedStats();
     nspStartLocale(this);
   }
@@ -4393,7 +4507,7 @@ class NSPanelPerformanceV15Panel extends NSPanelPerformanceV14Panel {
       this.lastInitProfile = {
         ...profiler.result(),
         blueprint: profile.release,
-        monitor: "1.8.1-rc.2",
+        monitor: "1.8.1-rc.3",
         capture_error: this.initProfileError
       };
 
@@ -4653,7 +4767,7 @@ class NSPanelPerformanceV15 extends NSPanelPerformanceV14 {
     const title = this.shadowRoot.querySelector("h2");
 
     if (title) {
-      title.textContent = "NSPanel Performance Monitor 1.8.1 RC2";
+      title.textContent = "NSPanel Performance Monitor 1.8.1 RC3";
     }
 
     nspBuildLanguageSelector(this);
@@ -4695,6 +4809,8 @@ class NSPanelPerformanceV15 extends NSPanelPerformanceV14 {
     this.child = child;
 
     this.$("panel_container").replaceChildren(child);
+
+    nspBuildRTTCycles(this, child);
 
     if (this._hass) child.hass = this._hass;
 
@@ -5548,7 +5664,7 @@ class NSPanelInitBenchmark {
     return {
       schema: 1,
       type: "init-benchmark",
-      monitor: "1.8.1-rc.2",
+      monitor: "1.8.1-rc.3",
       panel: this.config.panel_service_prefix,
       blueprint: this.config.release,
       status: this.status,
@@ -5831,7 +5947,25 @@ function nspRenderBenchmark(panel, result) {
       : "—";
 
   const grid = document.createElement("div");
-  grid.className = "grid";
+  grid.className = "grid nsp-benchmark-main";
+
+  const extra = document.createElement("details");
+  extra.className = "nsp-benchmark-details";
+  extra.open = Boolean(panel.benchmarkMetricsExpanded);
+
+  extra.ontoggle = () => {
+    panel.benchmarkMetricsExpanded = extra.open;
+  };
+
+  const extraTitle = document.createElement("summary");
+  extraTitle.textContent = nspLanguage(panel) === "ru"
+    ? "Дополнительная статистика"
+    : "Additional statistics";
+
+  const extraGrid = document.createElement("div");
+  extraGrid.className = "grid nsp-benchmark-extra";
+
+  extra.append(extraTitle, extraGrid);
 
   const metrics = [
     ["Успешные тесты",
@@ -5877,10 +6011,19 @@ function nspRenderBenchmark(panel, result) {
     number.textContent = String(value);
 
     metric.append(caption, number);
-    grid.append(metric);
+
+    const primary = [
+      "Успешные тесты",
+      "Среднее время",
+      "Минимальное время",
+      "Максимальное время",
+      "P95"
+    ].includes(label);
+
+    (primary ? grid : extraGrid).append(metric);
   }
 
-  root.append(grid);
+  root.append(grid, extra);
 
   if (result.runs.length) {
     const heading = document.createElement("h4");
@@ -5901,7 +6044,27 @@ function nspRenderBenchmark(panel, result) {
   function addTable(title, headers, rows) {
     const heading = document.createElement("h4");
     heading.textContent = title;
-    root.append(heading);
+
+    const collapsible = title === "Результаты тестов";
+
+    const details = collapsible
+      ? document.createElement("details")
+      : null;
+
+    if (details) {
+      details.className = "nsp-benchmark-details";
+      details.open = Boolean(panel.benchmarkTableExpanded);
+
+      details.ontoggle = () => {
+        panel.benchmarkTableExpanded = details.open;
+      };
+
+      const summary = document.createElement("summary");
+      summary.textContent = title;
+      details.append(summary);
+    } else {
+      root.append(heading);
+    }
 
     const wrapper = document.createElement("div");
     wrapper.style.overflowX = "auto";
@@ -5935,7 +6098,13 @@ function nspRenderBenchmark(panel, result) {
     }
 
     wrapper.append(table);
-    root.append(wrapper);
+
+    if (details) {
+      details.append(wrapper);
+      root.append(details);
+    } else {
+      root.append(wrapper);
+    }
   }
 
   if (result.runs.length) {
@@ -8057,4 +8226,359 @@ function nspBuildOverviewSummary(panel) {
   };
 
   update();
+}
+
+// Module: 13-overview.js
+
+function nspBuildGroupedOverview(panel) {
+  const page = panel.$("nsp_page_overview");
+
+  if (!page || panel.$("nsp_overview_groups")) return;
+
+  const original = panel.$("boot")?.closest(".grid");
+  const pages = panel.$("pages")?.closest(".section");
+
+  if (!original || !pages) return;
+
+  panel.overviewObserver?.disconnect();
+
+  const language = nspLanguage(panel);
+  const label = (ru, en) => language === "ru" ? ru : en;
+
+  const root = document.createElement("div");
+  root.id = "nsp_overview_groups";
+
+  const bindings = [];
+
+  function heading(text) {
+    const node = document.createElement("h3");
+    node.textContent = text;
+    return node;
+  }
+
+  function metric(sourceId, ru, en, compact = false) {
+    const source = panel.$(sourceId);
+
+    const card = document.createElement("div");
+    card.className = compact
+      ? "nsp-overview-small"
+      : "metric";
+
+    const caption = document.createElement("div");
+    caption.className = "muted";
+    caption.textContent = label(ru, en);
+
+    const value = document.createElement("div");
+    value.className = "value";
+    value.textContent = "—";
+
+    card.append(caption, value);
+
+    if (source) bindings.push({source, value});
+
+    return card;
+  }
+
+  const initialization = document.createElement("div");
+  initialization.className = "grid nsp-init-grid";
+
+  for (const args of [
+    ["init_duration", "Время обработки", "Processing time"],
+    ["init_calls", "Вызовы API", "API calls"],
+    ["init_bindings", "Подписки", "Subscriptions"],
+    ["init_errors", "Ошибки", "Errors"]
+  ]) {
+    initialization.append(metric(...args));
+  }
+
+  const columns = document.createElement("div");
+  columns.className = "nsp-overview-columns";
+
+  const diagnostics = document.createElement("div");
+  diagnostics.className = "section";
+
+  diagnostics.append(
+    heading(label("Диагностика устройства", "Device diagnostics"))
+  );
+
+  for (const args of [
+    ["diag_heap", "Свободная память", "Free memory"],
+    ["diag_wifi", "Сигнал Wi-Fi", "Wi-Fi signal"],
+    ["diag_loop", "Основной цикл", "Loop time"],
+    ["rtt_avg", "Среднее RTT", "Average RTT"]
+  ]) {
+    diagnostics.append(metric(...args, true));
+  }
+
+  columns.append(pages, diagnostics);
+
+  const traces = document.createElement("div");
+  traces.className = "section";
+
+  traces.append(
+    heading(label("Статистика трассировок", "Trace statistics"))
+  );
+
+  const traceGrid = document.createElement("div");
+  traceGrid.className = "grid nsp-trace-grid";
+
+  for (const args of [
+    ["calls", "Вызовы ESPHome", "ESPHome calls"],
+    ["duplicates", "Отсечено дублей", "Duplicates filtered"],
+    ["traces", "Трассировки", "Traces"],
+    ["errors", "Ошибки", "Errors"]
+  ]) {
+    traceGrid.append(metric(...args));
+  }
+
+  traces.append(traceGrid);
+
+  root.append(
+    heading(label(
+      "Инициализация: последний тест",
+      "Initialization: last test"
+    )),
+    initialization,
+    columns,
+    traces
+  );
+
+  // Keep the original metric nodes for existing renderers.
+  original.hidden = true;
+  original.after(root);
+
+  function update() {
+    for (const {source, value} of bindings) {
+      const current = source.textContent || "—";
+
+      if (value.textContent !== current) {
+        value.textContent = current;
+      }
+    }
+  }
+
+  const observer = new MutationObserver(update);
+
+  panel.overviewObserver = observer;
+
+  panel.resumeOverviewObserver = () => {
+    observer.disconnect();
+
+    for (const {source} of bindings) {
+      observer.observe(source, {
+        subtree: true,
+        childList: true,
+        characterData: true
+      });
+    }
+
+    update();
+  };
+
+  if (panel.isConnected) {
+    panel.resumeOverviewObserver();
+  } else {
+    update();
+  }
+
+  const style = document.createElement("style");
+
+  style.textContent = `
+    #nsp_page_overview .grid[hidden] {
+      display: none !important;
+    }
+
+    #nsp_overview_groups {
+      min-width: 0;
+    }
+
+    #nsp_overview_groups .nsp-init-grid,
+    #nsp_overview_groups .nsp-trace-grid {
+      grid-template-columns:
+        repeat(4, minmax(0, 1fr));
+    }
+
+    .nsp-overview-columns {
+      display: grid;
+      grid-template-columns:
+        minmax(0, 1.4fr)
+        minmax(0, 1fr);
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .nsp-overview-columns .section {
+      min-width: 0;
+    }
+
+    .nsp-overview-small {
+      padding: 10px 0;
+      border-bottom:
+        1px solid var(--divider-color);
+    }
+
+    .nsp-overview-small:last-child {
+      border-bottom: none;
+    }
+
+    .nsp-overview-small .value {
+      font-size: 19px;
+      margin-top: 5px;
+    }
+
+    #nsp_overview_groups .nsp-trace-grid .value {
+      font-size: 20px;
+    }
+
+    #nsp_navigation button {
+      flex: 1 0 0;
+      min-width: max-content;
+    }
+
+    @media (max-width: 800px) {
+      .nsp-overview-columns {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 600px) {
+      #nsp_overview_groups .nsp-init-grid,
+      #nsp_overview_groups .nsp-trace-grid {
+        grid-template-columns:
+          repeat(2, minmax(0, 1fr));
+      }
+    }
+  `;
+
+  panel.shadowRoot.append(style);
+}
+
+function nspFinalLayout(panel) {
+  if (panel.$("nsp_final_layout")) return;
+
+  const style = document.createElement("style");
+  style.id = "nsp_final_layout";
+
+  style.textContent = `
+    #benchmark_result .nsp-benchmark-main {
+      grid-template-columns:
+        repeat(5, minmax(0, 1fr));
+    }
+
+    #benchmark_result .nsp-benchmark-extra {
+      grid-template-columns:
+        repeat(3, minmax(0, 1fr));
+    }
+
+    .nsp-benchmark-details {
+      padding: 12px;
+      margin: 12px 0;
+      border: 1px solid var(--divider-color);
+      border-radius: 10px;
+    }
+
+    .nsp-benchmark-details summary {
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .nsp-benchmark-details[open] summary {
+      margin-bottom: 12px;
+    }
+
+    #benchmark_archive_records svg {
+      display: block;
+      width: 100%;
+      max-height: 260px;
+    }
+
+    #nsp_navigation button {
+      flex: 1 0 0;
+      min-width: 0;
+    }
+
+    @media (max-width: 900px) {
+      #benchmark_result .nsp-benchmark-main,
+      #benchmark_result .nsp-benchmark-extra {
+        grid-template-columns:
+          repeat(2, minmax(0, 1fr));
+      }
+
+      #nsp_navigation button {
+        min-width: max-content;
+      }
+    }
+
+    @media (max-width: 600px) {
+      #benchmark_archive_records svg {
+        max-height: 200px;
+      }
+    }
+  `;
+
+  panel.shadowRoot.append(style);
+}
+
+function nspBuildRTTCycles(host, panel) {
+  const page = panel.$("nsp_page_rtt");
+  const original = host.$("cycles");
+
+  if (!page || !original ||
+      panel.$("nsp_rtt_cycles")) return;
+
+  const row = document.createElement("div");
+  row.className = "row";
+  row.style.alignItems = "center";
+
+  const label = document.createElement("label");
+  label.htmlFor = "nsp_rtt_cycles";
+  label.textContent = nspLanguage(panel) === "ru"
+    ? "Циклы RTT"
+    : "RTT cycles";
+
+  const select = document.createElement("select");
+  select.id = "nsp_rtt_cycles";
+
+  select.style.cssText = `
+    padding:8px 14px;
+    border-radius:8px;
+    color:var(--primary-text-color);
+    background:var(--secondary-background-color);
+    border:1px solid var(--divider-color);
+  `;
+
+  for (const option of original.options) {
+    select.append(option.cloneNode(true));
+  }
+
+  select.value = original.value;
+
+  select.onchange = () => {
+    if (panel.testRunning ||
+        panel.rttBusy ||
+        panel.initBusy) {
+
+      select.value = original.value;
+      return;
+    }
+
+    original.value = select.value;
+
+    original.dispatchEvent(
+      new Event("change", {bubbles: true})
+    );
+
+    select.value = original.value;
+  };
+
+  row.append(label, select);
+  page.prepend(row);
+
+  const field = original.closest(".field");
+
+  if (field) {
+    field.hidden = true;
+    field.style.display = "none";
+  }
 }

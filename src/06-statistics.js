@@ -144,7 +144,7 @@ class NSPanelPerformanceV15Panel extends NSPanelPerformanceV14Panel {
     this.put(
       "subtitle",
       this.config.name +
-      " • Monitor 1.8.1 RC2 • Blueprint " +
+      " • Monitor 1.8.1 RC3 • Blueprint " +
       this.config.release
     );
 
@@ -154,7 +154,8 @@ class NSPanelPerformanceV15Panel extends NSPanelPerformanceV14Panel {
     nspBuildNavigation(this);
     nspCompactLayout(this);
     nspBuildArchiveNavigation(this);
-    nspBuildOverviewSummary(this);
+    nspBuildGroupedOverview(this);
+    nspFinalLayout(this);
     this.renderSelectedStats();
     nspStartLocale(this);
   }
@@ -516,7 +517,7 @@ class NSPanelPerformanceV15Panel extends NSPanelPerformanceV14Panel {
       this.lastInitProfile = {
         ...profiler.result(),
         blueprint: profile.release,
-        monitor: "1.8.1-rc.2",
+        monitor: "1.8.1-rc.3",
         capture_error: this.initProfileError
       };
 
@@ -776,7 +777,7 @@ class NSPanelPerformanceV15 extends NSPanelPerformanceV14 {
     const title = this.shadowRoot.querySelector("h2");
 
     if (title) {
-      title.textContent = "NSPanel Performance Monitor 1.8.1 RC2";
+      title.textContent = "NSPanel Performance Monitor 1.8.1 RC3";
     }
 
     nspBuildLanguageSelector(this);
@@ -818,6 +819,8 @@ class NSPanelPerformanceV15 extends NSPanelPerformanceV14 {
     this.child = child;
 
     this.$("panel_container").replaceChildren(child);
+
+    nspBuildRTTCycles(this, child);
 
     if (this._hass) child.hass = this._hass;
 
