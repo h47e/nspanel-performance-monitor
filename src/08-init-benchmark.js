@@ -280,7 +280,7 @@ class NSPanelInitBenchmark {
     return {
       schema: 1,
       type: "init-benchmark",
-      monitor: "1.8.1-rc.1",
+      monitor: "1.8.1-rc.2",
       panel: this.config.panel_service_prefix,
       blueprint: this.config.release,
       status: this.status,

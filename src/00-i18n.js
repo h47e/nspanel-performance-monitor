@@ -2,6 +2,7 @@ const NSP_I18N = Object.fromEntries(`
 Инициализация|Initialization
 Тест инициализации|Initialization test
 Архив серий инициализации|Initialization benchmark archive
+тестов|tests
 Импорт серии JSON|Import benchmark JSON
 Обновить архив|Refresh archive
 Серия уже находится в архиве|Benchmark already archived

@@ -180,10 +180,18 @@ function nspBuildNavigation(panel) {
     nodes.initialization
   );
 
-  pages.benchmark.append(
-    nodes.fullTest,
-    nodes.benchmark
-  );
+  pages.benchmark.append(nodes.benchmark);
+
+  const advanced = document.createElement("details");
+  advanced.className = "nsp-advanced-tests";
+
+  const advancedTitle = document.createElement("summary");
+  advancedTitle.textContent = nspLanguage(panel) === "ru"
+    ? "Дополнительные тесты"
+    : "Advanced tests";
+
+  advanced.append(advancedTitle, nodes.fullTest);
+  pages.benchmark.append(advanced);
 
   pages.archive.append(
     nodes.benchmarkArchive,

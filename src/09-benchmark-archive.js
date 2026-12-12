@@ -576,6 +576,7 @@ function nspRenderBenchmarkArchive(panel) {
 
     compare.onclick = () => {
       panel.benchmarkCompareId = record.id;
+      panel.openArchiveComparison?.();
       nspRenderBenchmarkComparison(panel, archive);
     };
 
