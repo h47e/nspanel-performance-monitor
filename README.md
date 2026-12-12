@@ -1,10 +1,64 @@
+<p align="center">
+  <img src="docs/branding/banner.svg" alt="NSPanel Performance Monitor" width="100%">
+</p>
+
 # NSPanel Performance Monitor
+
+[![Release](https://img.shields.io/github/v/release/h47e/nspanel-performance-monitor?color=238636)](https://github.com/h47e/nspanel-performance-monitor/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/h47e/nspanel-performance-monitor/total)](https://github.com/h47e/nspanel-performance-monitor/releases)
+[![Home Assistant](https://img.shields.io/badge/Home%20Assistant-Dashboard-039BE5?logo=homeassistant&logoColor=white)](https://www.home-assistant.io/)
+[![ESPHome](https://img.shields.io/badge/ESPHome-Supported-168D97)](https://esphome.io/)
+[![License](https://img.shields.io/github/license/h47e/nspanel-performance-monitor)](LICENSE)
+[![GitHub Stars](https://img.shields.io/github/stars/h47e/nspanel-performance-monitor)](https://github.com/h47e/nspanel-performance-monitor/stargazers)
+
 
 [Русская документация](https://github.com/h47e/nspanel-performance-monitor/blob/main/README.ru.md) · [Releases](https://github.com/h47e/nspanel-performance-monitor/releases) · [Report an issue](https://github.com/h47e/nspanel-performance-monitor/issues) · [Changelog](https://github.com/h47e/nspanel-performance-monitor/blob/main/CHANGELOG.md)
 
 A custom Home Assistant dashboard card for measuring NSPanel Easy performance and monitoring ESP32 diagnostics. It helps you see how long Blueprint actions take, measure page transition latency and compare results after updates.
 
 Since version 1.7.0, compatible panels, their automations, Blueprint versions and diagnostic sensors can be discovered automatically. A normal installation does not require SSH, API tokens, custom test scripts or manual device IDs.
+
+## What's new in 1.8.0
+
+| Feature | Description |
+| --- | --- |
+| Initialization profiler | Direct capture of ESPHome service calls |
+| API timeline | Individual intervals with microsecond timestamp precision |
+| Automated benchmarks | Repeatable series of 5, 10 or 20 initialization tests |
+| Performance statistics | Minimum, maximum, mean, median and P95 |
+| Delay analysis | Startup latency and recurring slow intervals |
+| Benchmark archive | Up to 100 completed series per panel and automation |
+| Baseline comparison | Absolute and percentage performance differences |
+| Performance history | Charts of archived benchmark results |
+| JSON import and export | Backup and reuse benchmark measurements |
+
+## Real-world benchmark
+
+Tested with H47E NSPanel Easy Blueprint 9.3.2.
+
+| Metric | Result |
+| --- | ---: |
+| Successful initializations | 40 / 40 |
+| Benchmark series | 2 |
+| Tests per series | 20 |
+| Pause between tests | 3 seconds |
+| Mean initialization time across both series | 653.84 ms |
+| Initialization API calls per test | 55 |
+| Entity bindings per test | 72 |
+
+### Blueprint optimization example
+
+| Configuration | API calls |
+| --- | ---: |
+| Original measured configuration | 157 |
+| Optimized Blueprint 9.3.2 | 55 |
+| Reduction | 65.0% |
+
+These results demonstrate Blueprint optimization measured
+with the monitor. The monitor itself does not reduce API calls.
+
+Results depend on the Blueprint, firmware, panel configuration
+and Home Assistant workload.
 
 ## What you can monitor
 
@@ -24,7 +78,7 @@ Since version 1.7.0, compatible panels, their automations, Blueprint versions an
 - Diagnostic sensors exposed by the firmware for ESP32 metrics; Recorder history for historical charts.
 - Automatic discovery expects a compatible `nspanel_easy_blueprint.yaml` and an unambiguous automation/device binding. The folder name is not important.
 
-Tested with Home Assistant 2026.12, one physical NSPanel, Blueprint 9.2.3 and 9.2.5, and the [H47E NSPanel Easy modification](https://github.com/h47e/H47E-NSPanel-Easy). Compatibility with other firmware layouts and multiple physical panels has not yet been fully validated.
+Tested with Home Assistant 2026.12, one physical NSPanel, Blueprint 9.2.3, 9.2.5 and 9.3.2, and the [H47E NSPanel Easy modification](https://github.com/h47e/H47E-NSPanel-Easy). Compatibility with other firmware layouts and multiple physical panels has not yet been fully validated.
 
 ## Installation through Home Assistant Marketplace
 
@@ -143,6 +197,56 @@ The benchmark requires compatible firmware and enabled
 performance tests (`allow_rtt`). It does not measure
 the complete ESP32 boot or display rendering time.
 
+## Comparing Blueprint versions
+
+1. Select the NSPanel device.
+2. Run an initialization benchmark with 20 tests.
+3. Set the pause between tests to 3 seconds.
+4. Export the completed benchmark as JSON.
+5. Select the archived benchmark as the baseline.
+6. Update the Blueprint.
+7. Repeat the benchmark under the same conditions.
+8. Compare the new benchmark with the baseline.
+
+The comparison includes:
+
+- Mean initialization time.
+- Startup latency.
+- Settings transfer intervals.
+- Automation trace duration.
+- P95 initialization time.
+- API calls and entity bindings.
+- Absolute and percentage differences.
+
+### Understanding measurements
+
+Initialization profiling captures Home Assistant service
+dispatch events. It does not measure the full execution
+time inside ESP32 or Nextion display rendering.
+
+The initialization trigger is included in the captured
+event count but excluded from the observed Blueprint API
+call counter.
+
+For example, 56 captured events may represent 55 Blueprint
+API calls and one initialization trigger.
+
+Use identical test counts, pauses, panel configurations
+and similar server workloads for meaningful comparisons.
+
+### Benchmark storage
+
+Completed series are automatically archived in browser
+localStorage.
+
+The archive holds up to 100 compact benchmark records
+per panel and automation. The selected baseline is
+protected from automatic eviction.
+
+Export full JSON reports before clearing browser data.
+Compact archive records do not retain all individual
+API event payloads.
+
 ## Troubleshooting
 
 | Symptom | What to check |
@@ -172,7 +276,7 @@ Marketplace can append a version query parameter. Do not register a development 
 4. Add the following resource as **JavaScript Module**:
 
 ```text
-/local/nspanel-performance/nspanel-performance-monitor.js?v=1.7.1
+/local/nspanel-performance/nspanel-performance-monitor.js?v=1.8.0
 ```
 
 5. Reload the browser and add the card as described above.

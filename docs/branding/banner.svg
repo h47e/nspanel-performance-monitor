@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="360" viewBox="0 0 1280 360">
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1">
+      <stop stop-color="#0b1118"/>
+      <stop offset="1" stop-color="#192b3b"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#94a3b8" stroke-opacity=".06"/>
+    </pattern>
+  </defs>
+
+  <rect width="1280" height="360" rx="20" fill="url(#bg)"/>
+  <rect width="1280" height="360" rx="20" fill="url(#grid)"/>
+
+  <rect x="68" y="46" width="218" height="268" rx="24"
+        fill="#293642" stroke="#64748b" stroke-width="2"/>
+
+  <rect x="86" y="64" width="182" height="190" rx="9" fill="#080f17"/>
+
+  <g stroke="#334155" stroke-width="1">
+    <path d="M98 103H256 M98 142H256 M98 181H256 M98 220H256"/>
+    <path d="M124 78V239 M163 78V239 M202 78V239 M241 78V239"/>
+  </g>
+
+  <path d="M98 165H119L136 120L158 205L181 95L202 170L224 142L241 165H256"
+        fill="none" stroke="#38bdf8" stroke-width="5"
+        stroke-linecap="round" stroke-linejoin="round"/>
+
+  <rect x="86" y="268" width="86" height="28" rx="6" fill="#17222c"/>
+  <rect x="182" y="268" width="86" height="28" rx="6" fill="#17222c"/>
+
+  <circle cx="129" cy="282" r="3" fill="#22c55e"/>
+  <circle cx="225" cy="282" r="3" fill="#38bdf8"/>
+
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text x="340" y="115" font-size="63" font-weight="700" fill="#f1f5f9">NSPanel</text>
+
+    <text x="340" y="177" font-size="48" font-weight="700" fill="#f1f5f9">Performance Monitor</text>
+
+    <text x="342" y="222" font-size="23" fill="#94a3b8">Home Assistant / ESPHome / NSPanel Easy</text>
+
+    <text x="342" y="263" font-size="19" fill="#38bdf8">API profiling, benchmarks and diagnostics</text>
+
+    <text x="342" y="307" font-size="16" fill="#64748b">OPEN SOURCE PROJECT BY H47E</text>
+  </g>
+
+  <g fill="#22c55e" opacity=".8">
+    <rect x="1072" y="296" width="12" height="24" rx="3"/>
+    <rect x="1092" y="282" width="12" height="38" rx="3"/>
+    <rect x="1112" y="287" width="12" height="33" rx="3"/>
+    <rect x="1132" y="270" width="12" height="50" rx="3"/>
+    <rect x="1152" y="254" width="12" height="66" rx="3"/>
+    <rect x="1172" y="264" width="12" height="56" rx="3"/>
+    <rect x="1192" y="239" width="12" height="81" rx="3"/>
+  </g>
+</svg>

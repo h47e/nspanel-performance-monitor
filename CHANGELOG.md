@@ -1,5 +1,66 @@
 # Changelog
 
+## 1.8.0 - 2026-12-11
+
+### Initialization profiler
+
+- Direct ESPHome API event capture.
+- Microsecond timestamp precision.
+- Individual call timing and initialization timeline.
+- Slow API interval detection.
+- Context validation and incomplete capture detection.
+- Persistent profiles isolated by panel and Blueprint version.
+
+### Automated benchmarks
+
+- Configurable series of 5, 10 or 20 initialization tests.
+- Configurable pause between tests.
+- Safe cancellation and concurrent test protection.
+- Minimum, maximum, mean, median and P95 statistics.
+- Separate startup and settings transfer timing.
+- Recurring delay detection.
+- Stacked timing charts.
+- Full benchmark JSON export.
+
+### Benchmark archive
+
+- Automatic archiving of completed benchmarks.
+- Import of previously exported benchmark JSON.
+- Duplicate prevention.
+- Compact browser-based storage.
+- Up to 100 archived series per panel and automation.
+- Baseline selection and protection from automatic eviction.
+- Absolute and percentage performance comparison.
+- Test condition warnings.
+- Historical performance charts.
+
+### Improvements
+
+- Correct initialization API call counter.
+- Improved benchmark controls.
+- English and Russian localization.
+- Backward-compatible dashboard configuration.
+- Existing Lovelace resource path preserved.
+
+### Validation
+
+- 68 profiler, benchmark and archive checks passed.
+- Existing regression tests passed.
+- Tested with H47E NSPanel Easy Blueprint 9.3.2.
+- Two benchmark series with 40 successful initializations.
+- Real benchmark JSON import and comparison verified.
+- Release asset verified using SHA256.
+
+### Known limitations
+
+- API profiling measures Home Assistant service dispatch intervals,
+  not complete ESP32 execution or display rendering.
+- Compatible Blueprint and ESPHome services are required.
+- Data is stored in browser localStorage.
+- Continuous server-side monitoring is not provided.
+- Multiple physical panels require further validation.
+
+
 ## 1.7.1
 
 - Built-in initialization benchmark.
