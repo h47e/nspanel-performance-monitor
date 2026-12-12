@@ -1,0 +1,107 @@
+name: Bug report
+description: Report a problem with NSPanel Performance Monitor
+title: "[Bug]: "
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please remove private addresses, device IDs,
+        access tokens and other sensitive information.
+
+  - type: input
+    id: monitor
+    attributes:
+      label: Monitor version
+      placeholder: "1.8.1"
+    validations:
+      required: true
+
+  - type: input
+    id: home_assistant
+    attributes:
+      label: Home Assistant version
+    validations:
+      required: true
+
+  - type: input
+    id: blueprint
+    attributes:
+      label: Blueprint version
+      placeholder: "9.3.2"
+    validations:
+      required: true
+
+  - type: input
+    id: firmware
+    attributes:
+      label: ESPHome firmware version
+
+  - type: dropdown
+    id: installation
+    attributes:
+      label: Installation method
+      options:
+        - HACS
+        - Home Assistant Marketplace
+        - Manual installation
+        - Development installation
+    validations:
+      required: true
+
+  - type: dropdown
+    id: section
+    attributes:
+      label: Affected section
+      options:
+        - Overview
+        - Initialization
+        - Benchmarks
+        - Archive
+        - RTT
+        - ESP32
+        - Language selector
+        - Device discovery
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Describe the problem
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Browser console errors
+      render: text
+
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I checked existing issues.
+          required: true
+        - label: I removed sensitive information.
+          required: true

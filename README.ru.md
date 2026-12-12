@@ -4,6 +4,8 @@
 
 # NSPanel Performance Monitor
 
+[![Tests](https://github.com/h47e/nspanel-performance-monitor/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/h47e/nspanel-performance-monitor/actions/workflows/test.yml)
+
 [![Release](https://img.shields.io/github/v/release/h47e/nspanel-performance-monitor?color=238636)](https://github.com/h47e/nspanel-performance-monitor/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/h47e/nspanel-performance-monitor/total)](https://github.com/h47e/nspanel-performance-monitor/releases)
 [![Home Assistant](https://img.shields.io/badge/Home%20Assistant-Dashboard-039BE5?logo=homeassistant&logoColor=white)](https://www.home-assistant.io/)
@@ -17,6 +19,87 @@
 Карточка Home Assistant для диагностики и измерения производительности NSPanel Easy. Она показывает время обработки автоматизаций, скорость переключения экранов и состояние ESP32. Помогает найти задержки и сравнить работу панели до и после обновления.
 
 Начиная с версии 1.7.0, монитор сам находит совместимые панели, их автоматизации, версии Blueprint и диагностические датчики. Для обычной установки не нужны SSH, токены API, отдельные тестовые скрипты или ручной поиск идентификаторов.
+
+## Скриншоты
+
+![Обзор](docs/images/01-overview.png)
+
+<details>
+<summary>Профилирование инициализации</summary>
+
+![Профилирование инициализации](docs/images/02-init-profiler.png)
+
+</details>
+
+<details>
+<summary>Автоматические тесты</summary>
+
+![Автоматические тесты](docs/images/03-benchmark.png)
+
+</details>
+
+<details>
+<summary>Архив тестов</summary>
+
+![Архив тестов](docs/images/04-benchmark-archive.png)
+
+</details>
+
+<details>
+<summary>Сравнение версий</summary>
+
+![Сравнение версий](docs/images/05-version-comparison.png)
+
+</details>
+
+<details>
+<summary>История трассировок</summary>
+
+![История трассировок](docs/images/06-trace-history.png)
+
+</details>
+
+<details>
+<summary>Измерения RTT</summary>
+
+![Измерения RTT](docs/images/07-rtt.png)
+
+</details>
+
+<details>
+<summary>Диагностика ESP32</summary>
+
+![Диагностика ESP32](docs/images/08-esp32-diagnostics.png)
+
+</details>
+
+## Что нового в версии 1.8.1
+
+Обновлённый интерфейс с шестью вкладками,
+компактной навигацией и переключателем языка.
+
+| Вкладка | Возможности |
+| --- | --- |
+| Обзор | Показатели запуска, скорость страниц и диагностика |
+| Инициализация | Одиночный тест и профилирование API |
+| Тесты | Автоматические серии и поиск задержек |
+| Архив | История серий, сравнение и трассировки |
+| RTT | Скорость переключения страниц и выбор циклов |
+| ESP32 | Диагностика устройства и графики за 24 часа |
+
+### Улучшения интерфейса
+
+- Компактная шапка с выбором панели.
+- Переключатель Auto, RU и EN.
+- Сохранение языка и выбранной вкладки.
+- Сворачиваемые настройки устройств.
+- Группировка показателей производительности.
+- Сворачиваемая статистика и таблицы тестов.
+- Графики ESP32 со шкалами времени и значений.
+- Адаптация для компьютеров и мобильных устройств.
+
+При обновлении с версии 1.8.0 сохраняются настройки,
+адрес ресурса Lovelace и архивы браузера.
 
 ## Что нового в версии 1.8.0
 
@@ -287,7 +370,7 @@ Marketplace может добавлять параметр версии к URL. 
 4. Добавьте ресурс с типом «Модуль JavaScript»:
 
 ```text
-/local/nspanel-performance/nspanel-performance-monitor.js?v=1.8.0
+/local/nspanel-performance/nspanel-performance-monitor.js?v=1.8.1
 ```
 
 5. Обновите браузер и добавьте карточку одним из способов выше.

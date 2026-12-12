@@ -1,0 +1,6 @@
+blank_issues_enabled: true
+
+contact_links:
+  - name: Project documentation
+    url: https://github.com/h47e/nspanel-performance-monitor#readme
+    about: Installation, configuration and troubleshooting.

@@ -23,14 +23,22 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Build
+      - name: Build JavaScript bundle
         run: python3 build.py
 
       - name: Validate JavaScript
         run: node --check dist/nspanel-performance-monitor.js
 
-      - name: Run tests
-        run: node tests/monitor.test.cjs
+      - name: Run all regression tests
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          for test in tests/*.test.cjs; do
+            echo "::group::$test"
+            node "$test"
+            echo "::endgroup::"
+          done
 
       - name: Validate HACS manifest
         run: python3 -m json.tool hacs.json

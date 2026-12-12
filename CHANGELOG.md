@@ -1,5 +1,55 @@
 # Changelog
 
+## 1.8.1 - 2026-12-12
+
+### User interface
+
+- Six dedicated navigation tabs.
+- Compact header and collapsible device settings.
+- Navigation icons and persistent tab selection.
+- Grouped initialization and trace metrics.
+- Responsive desktop and mobile layouts.
+
+### Localization
+
+- Built-in Auto, RU and EN language selector.
+- Persistent browser language preference.
+- Protection against language changes during tests.
+
+### Benchmarks and archive
+
+- Compact primary benchmark statistics.
+- Collapsible additional statistics and test results.
+- Dedicated benchmark, comparison and trace history tabs.
+- Automatic navigation to selected comparisons.
+
+### ESP32 diagnostics
+
+- Two-column desktop layout.
+- Timestamp-based history charts.
+- Numeric value scales and measurement units.
+- Dedicated RTT cycle selector.
+
+### Compatibility
+
+- Existing configuration and resource paths preserved.
+- Existing browser archives preserved.
+- No Blueprint or ESPHome firmware update required.
+
+### Validation
+
+- 24 navigation and language tests passed.
+- Existing regression tests passed.
+- Release asset verified using SHA256.
+- Tested with Blueprint 9.3.2.
+
+### Known limitations
+
+- Language changes reload the dashboard.
+- Archives are stored in browser localStorage.
+- Multiple physical panels require further validation.
+
+
 ## 1.8.0 - 2026-12-11
 
 ### Initialization profiler

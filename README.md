@@ -4,6 +4,8 @@
 
 # NSPanel Performance Monitor
 
+[![Tests](https://github.com/h47e/nspanel-performance-monitor/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/h47e/nspanel-performance-monitor/actions/workflows/test.yml)
+
 [![Release](https://img.shields.io/github/v/release/h47e/nspanel-performance-monitor?color=238636)](https://github.com/h47e/nspanel-performance-monitor/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/h47e/nspanel-performance-monitor/total)](https://github.com/h47e/nspanel-performance-monitor/releases)
 [![Home Assistant](https://img.shields.io/badge/Home%20Assistant-Dashboard-039BE5?logo=homeassistant&logoColor=white)](https://www.home-assistant.io/)
@@ -17,6 +19,87 @@
 A custom Home Assistant dashboard card for measuring NSPanel Easy performance and monitoring ESP32 diagnostics. It helps you see how long Blueprint actions take, measure page transition latency and compare results after updates.
 
 Since version 1.7.0, compatible panels, their automations, Blueprint versions and diagnostic sensors can be discovered automatically. A normal installation does not require SSH, API tokens, custom test scripts or manual device IDs.
+
+## Screenshots
+
+![Overview](docs/images/01-overview.png)
+
+<details>
+<summary>Initialization profiler</summary>
+
+![Initialization profiler](docs/images/02-init-profiler.png)
+
+</details>
+
+<details>
+<summary>Automated benchmarks</summary>
+
+![Automated benchmarks](docs/images/03-benchmark.png)
+
+</details>
+
+<details>
+<summary>Benchmark archive</summary>
+
+![Benchmark archive](docs/images/04-benchmark-archive.png)
+
+</details>
+
+<details>
+<summary>Version comparison</summary>
+
+![Version comparison](docs/images/05-version-comparison.png)
+
+</details>
+
+<details>
+<summary>Trace history</summary>
+
+![Trace history](docs/images/06-trace-history.png)
+
+</details>
+
+<details>
+<summary>RTT measurements</summary>
+
+![RTT measurements](docs/images/07-rtt.png)
+
+</details>
+
+<details>
+<summary>ESP32 diagnostics</summary>
+
+![ESP32 diagnostics](docs/images/08-esp32-diagnostics.png)
+
+</details>
+
+## What's new in 1.8.1
+
+A redesigned interface with six dedicated tabs,
+compact navigation and built-in language selection.
+
+| Tab | Features |
+| --- | --- |
+| Overview | Initialization metrics, page performance and device diagnostics |
+| Initialization | Single initialization test and API profiling |
+| Benchmarks | Automated tests, statistics and recurring delay detection |
+| Archive | Benchmark history, baseline comparison and trace history |
+| RTT | Page transition latency and configurable test cycles |
+| ESP32 | Device diagnostics and 24-hour history charts |
+
+### Interface improvements
+
+- Compact header with device selection.
+- Auto, Russian and English language selector.
+- Persistent language and navigation preferences.
+- Collapsible device settings.
+- Grouped performance metrics.
+- Collapsible benchmark statistics and detailed results.
+- Timestamp-based ESP32 charts with measurement scales.
+- Responsive desktop and mobile layouts.
+
+Existing configuration, resource paths and browser
+archives are preserved when upgrading from 1.8.0.
 
 ## What's new in 1.8.0
 
@@ -276,7 +359,7 @@ Marketplace can append a version query parameter. Do not register a development 
 4. Add the following resource as **JavaScript Module**:
 
 ```text
-/local/nspanel-performance/nspanel-performance-monitor.js?v=1.8.0
+/local/nspanel-performance/nspanel-performance-monitor.js?v=1.8.1
 ```
 
 5. Reload the browser and add the card as described above.
